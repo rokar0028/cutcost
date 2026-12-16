@@ -112,7 +112,7 @@ jobs:
       - run: npm test
 ```
 
-- [ ] Commit and push (first push of the app; check for secrets first):
+- [x] Commit and push (first push of the app; check for secrets first):
 
 ```powershell
 git status --short
@@ -162,7 +162,7 @@ GEMINI_API_KEY=...
 
 ## Step 7 — BUILD_LOG.md
 
-- [ ] Create `BUILD_LOG.md` with this exact format (set N and date per your Step 2 decision; example uses 16 Dec = Day 1). Fill in Hours worked at the end of the day.
+- [x] Create `BUILD_LOG.md` with this exact format (set N and date per your Step 2 decision; example uses 16 Dec = Day 1). Fill in Hours worked at the end of the day.
 
 ```
 ## Day 1 — 2026-12-16
