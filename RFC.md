@@ -1,0 +1,141 @@
+# RFC: CutCost — LLM API savings estimator for creator-tool teams
+
+**Status:** Draft · **Author:** Kartik Agrawal · **Reviewers:** [TBD] · **Date:** 16 Dec 2026
+
+Labels: [Decided] agreed · [Suggested] proposed, not explicitly agreed · [Rejected] dropped · [TBD] missing.
+
+## 1. Summary
+
+CutCost is a free web app built for the Credex Web Development Intern Round 1 take-home. A visitor describes their LLM API workload, in plain English or a form, and gets an instant, sourced estimate of what they spend and how much they could save. The app is a lead-generation tool for Meterline, a fictional company that sells committed-use LLM capacity. It targets teams building AI tools for creators. The deadline is 21 Dec 2026, 11:59 PM IST.
+
+## 2. Background and problem
+
+The brief says most teams building on LLM APIs pick one model at launch and never revisit it. They send simple jobs to frontier models and skip prompt caching and batch pricing, so their bill grows. Nobody on the team has time to work out which cheaper model would do the same job.
+
+The tool must answer that question for free, and route high-savings users to Meterline. Many free LLM price calculators and bill analyzers already exist (found in web searches on 16 Dec), so a basic calculator alone will not stand out.
+
+## 3. Goals and non-goals
+
+**Goals [Decided, from the brief]**
+- Ship all six MVP features: workload input, plain-English intake, cost engine, results page, lead capture with abuse protection, shareable report URL.
+- Deliver a public repo, a live URL, and every required Markdown file.
+- Keep all cost math deterministic; use an LLM only for intake.
+- Meet Lighthouse mobile targets: Performance ≥85, Accessibility ≥90, Best Practices ≥90.
+
+**Non-goals**
+- Image or photo upload [Decided]: not in the brief, and it adds cost.
+- Browser end-to-end tests [Decided]: the brief asks for 8+ automated tests, not E2E.
+- User login [Decided]: the brief requires none.
+- Bonus features before the MVP works end to end [Decided].
+
+## 4. Proposal
+
+Build CutCost as one Next.js + TypeScript app on Vercel, with Neon Postgres, Resend email, and the Gemini API free tier for intake [Decided]. The audience is teams building AI tools for creators: caption generators, script writers, thumbnail/title tools and video-summary apps [Decided].
+
+The main angle is to separate quality-safe savings (caching, batch, the 20% discount) from riskier model changes [Suggested]. This comes from the observation that founders won't trade product quality for savings.
+
+## 5. Design and implementation details
+
+**Pages** [Suggested]: Home (plain-English box, manual form, review of AI-filled fields), Results, public `/r/[id]`, and a 404 page. The shared report links back to Home as the growth loop.
+
+**Intake** [Decided]: Gemini turns text into workload lines as JSON, validated against a schema in code. Inferred fields are marked. On failure, timeout, invalid output, rate limit or daily cap, the app falls back to the manual form.
+
+**Cost engine** [Decided]: deterministic. The lever order per line is:
+1. Routing OR full downgrade, whichever saves more within the quality requirement. Never both, because both decide which model handles the same requests.
+2. Batch pricing on the deferrable share, priced on the chosen model.
+3. Prompt caching on the repeated prefix, priced on the chosen model.
+4. Meterline's flat 20% committed discount, applied last.
+
+"Must stay frontier" lines get no routing or downgrade [Suggested].
+
+**Routing split defaults** [Decided]: these are the shares of requests sent to a small model, adjustable with a slider and labelled as assumptions. Classification 70%, summarisation 50%, chat 60%, RAG 30%, code 20%, agentic 10%. Sources are in MODEL_TIERS.md; chat's 60% is backed by RouteLLM.
+
+**Results bands** [Decided, from the brief]: savings over $1,000/month show Meterline prominently. Savings under $50/month, or an efficient setup, are reported honestly with a price-drop signup.
+
+**Storage** [Suggested]: the report is saved in Neon at Calculate time with no personal data. The email attaches a lead later. Rate-limit and cap counters also live in Neon.
+
+**Abuse protection** [Decided]: per-IP rate limiting, a maximum input length, and our own daily LLM cap. The exact values are [TBD].
+
+## 6. Decision log
+
+| Decision | Status | Reason | Source |
+|---|---|---|---|
+| Name: CutCost | Decided | Clear, fits creator audience; no existing product found | Web search 16 Dec |
+| Audience: AI tools for creators | Decided | Pay per token, price-sensitive, narrow | User choice |
+| Next.js + TypeScript | Decided | One project for pages, routes, OG images; TS preferred | Brief constraints |
+| Neon Postgres | Decided | Free; no manual pause, unlike Supabase | Neon/Supabase docs |
+| Resend, Vercel Hobby | Decided | Free tiers fit an assignment | Vendor docs |
+| Gemini free tier for intake | Decided | Free; app works with AI off | User choice |
+| Lever order above | Decided | Avoids double-counting | Brief: "don't double-count" |
+| Chat split 60% | Decided | RouteLLM result | MODEL_TIERS.md |
+| Frontier lines skip routing | Suggested | Quality requirement | ARCHITECTURE prompt default |
+| Save report at Calculate | Suggested | Share works without email | ARCHITECTURE prompt default |
+| Counters in Neon | Suggested | Serverless keeps no memory | ARCHITECTURE prompt default |
+| Repo private until submission | Decided | User choice; must be public to submit | User choice |
+| 7-phase plan, committed | Decided | Risky work first | PLAN.md |
+
+## 7. Alternatives considered
+
+- **Generic founders as audience** [Rejected]: founders won't compromise product quality for savings.
+- **BTech students** [Rejected]: mostly free tiers, not paying API customers.
+- **Photo/video editors** [Rejected]: they pay subscriptions, not LLM APIs, so off-brief. Reframed to creator-tool builders.
+- **Supabase** [Rejected]: free projects pause after one week idle, and the live URL must be reachable.
+- **Python backend** [Rejected]: allowed, but needs justification; TypeScript is preferred.
+- **Image upload** [Rejected]: not required, not a listed bonus.
+- **Paste-your-bill analyzer as the main angle** [Rejected]: several such tools already exist.
+- **Margin check for founders** [Suggested, not chosen]: kept as future scope.
+- **Chat split at 40%** [Rejected]: RouteLLM suggests small models handle far more chat; raised to 60%.
+- **No PLAN.md** [Rejected]: initially skipped as overlapping ARCHITECTURE.md; later created and committed.
+
+## 8. Risks and trade-offs
+
+- **Customer conversations:** 3 real ones are mandatory, and invented ones are an instant rejection. The user said there is no time for them. This is the highest risk.
+- **Time:** about 5 days left; commits needed on 5 of 6 days.
+- **Price accuracy:** third-party sources conflict, so every price must come from official pages, and they spot-check.
+- **Routing percentages** are judgment backed by limited benchmarks; RAG has no direct source.
+- **Gemini free-tier limits** are not published as fixed and can change. Free-tier data may be used by Google (to verify).
+- **Neon cold start** makes the first request after idle slower.
+- **Vercel Hobby** is non-commercial only.
+- **AI-generated code:** the brief penalizes a codebase generated in one shot, and AI tool use must be disclosed.
+
+## 9. Open questions
+
+| Question | Owner |
+|---|---|
+| Who are the 3 customer conversations with? | [TBD] |
+| How will we work: user codes with Claude teaching, or Claude scaffolds? | [TBD] |
+| Exact limits: requests/IP/hour, max input chars, daily LLM cap, LLM timeout | [TBD] |
+| Results message for $50–$1,000/month savings | [TBD] |
+| Visual style | [TBD] |
+| BUILD_LOG Day 1: 15 or 16 Dec? | [TBD] |
+| Do batch and caching stack, per provider? | [TBD] |
+| Confirm RouteLLM and SWE-Dev numbers in the original papers | [TBD] |
+
+## 10. Rollout and success criteria
+
+**Rollout** [Decided, PLAN.md]: seven phases, 16–21 Dec:
+1. Foundation and outreach
+2. Prices and tiers
+3. Cost engine
+4. Form and results
+5. AI intake and abuse protection
+6. Leads, sharing and quality
+7. Docs and submit
+
+The repo goes public before submission.
+
+**Success criteria** [Decided, from the brief]:
+- All six MVP features work on the live URL.
+- CI is green on the latest commit, with 8+ tests (5+ on the engine, including a no-double-count test; 2+ on LLM validation).
+- Lighthouse targets are met.
+- Commits fall on 5+ distinct days.
+- All required files are present.
+- The Google Form is submitted before the deadline.
+
+## 11. Feedback requested
+
+1. Is the lever order defensible to an engineer who manages an LLM budget?
+2. Should "must stay frontier" lines really skip routing entirely?
+3. Are the routing split defaults reasonable, especially RAG at 30% with no direct source?
+4. Is "quality-safe savings for creator-tool teams" a strong enough angle to stand out?
+5. How can 3 real customer conversations fit into the remaining days?
