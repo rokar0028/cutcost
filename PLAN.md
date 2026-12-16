@@ -144,6 +144,7 @@ Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Lear
 - [ ] Fill the "TODO: my own reasoning" in ARCHITECTURE.md.
 - [ ] Final BUILD_LOG.md entry.
 - [ ] Check: CI green on latest commit; live URL opens in a fresh browser; commits on 5+ distinct days (`git log --pretty=format:"%ad" --date=short | sort -u | wc -l`).
+- [ ] Make the GitHub repo public (rokar0028/cutcost is private until now).
 - [ ] Submit the Google Form.
 - [ ] Bonus only if all of the above is done.
 
