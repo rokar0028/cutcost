@@ -4,7 +4,6 @@ Deadline: **21 Dec 2026, 11:59 PM IST**. Late = not reviewed.
 Commits needed on **at least 5 distinct days** out of 16–21 Dec. Commit at the end of every working day, even mid-phase.
 
 DECIDE: Day 1 of BUILD_LOG.md = 15 Dec (Hours worked: 0, with reason) or 16 Dec.
-DECIDE: commit PLAN.md to the repo, or keep it out (gitignore).
 
 Order rule: risky and slow first (deploy, prices, engine, customer outreach), polish last. MVP before bonus.
 Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Learned / Stuck on / Tomorrow).
