@@ -1,0 +1,11 @@
+# Assignment brief: Credex's document, keep it out of the public repo
+*.pdf
+
+# Secrets
+.env
+.env*.local
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
