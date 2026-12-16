@@ -25,21 +25,21 @@ Thanks, [your name]
 ## Step 2 — Decisions (2 min, no commands)
 
 - [ ] **DECIDE: how I work with AI coding tools** (disclosed later in RETRO.md Q4). Write 2–3 lines in your local note, e.g. what you let the AI write, what you write yourself, how you check its output. Verify: the lines exist.
-- [ ] **DECIDE: BUILD_LOG Day 1 = 15 Dec (Hours worked: 0, with reason) or 16 Dec.** *(suggestion)* PLAN.md's Definition of done says "all 6 days"; 16–21 Dec is 6 days, so 16 Dec = Day 1 fits. Using 15 Dec means writing a 0-hours entry with an honest reason.
-- [ ] **DECIDE: package manager.** npm is installed; pnpm is not. *(suggestion)* use npm, nothing to install. This plan assumes npm.
-- [ ] **DECIDE: what to do with the uncommitted `RFC.md`.** Options: commit it now, or leave untracked. Check what it is first: `git status --short`.
+- [x] **DECIDE: BUILD_LOG Day 1 = 15 Dec (Hours worked: 0, with reason) or 16 Dec.** *(suggestion)* PLAN.md's Definition of done says "all 6 days"; 16–21 Dec is 6 days, so 16 Dec = Day 1 fits. Using 15 Dec means writing a 0-hours entry with an honest reason.
+- [x] **DECIDE: package manager.** npm is installed; pnpm is not. *(suggestion)* use npm, nothing to install. This plan assumes npm.
+- [x] **DECIDE: what to do with the uncommitted `RFC.md`.** Options: commit it now, or leave untracked. Check what it is first: `git status --short`.
 
 ## Step 3 — Scaffold Next.js + TypeScript without overwriting your Markdown
 
 `create-next-app` refuses non-empty folders, so scaffold in a temp folder, then copy in.
 
-- [ ] Scaffold in temp (`--help` lists flags; if one is rejected, drop the flags and answer the prompts: TypeScript yes, ESLint yes, App Router yes, npm):
+- [x] Scaffold in temp (`--help` lists flags; if one is rejected, drop the flags and answer the prompts: TypeScript yes, ESLint yes, App Router yes, npm):
 
 ```powershell
 New-Item -ItemType Directory -Force "$env:TEMP\scaf" | Out-Null; Set-Location "$env:TEMP\scaf"; npx create-next-app@latest cutcost --ts --eslint --app --use-npm
 ```
 
-- [ ] Copy into the repo, skipping `.gitignore` (yours is kept), `README.md` (written in Phase 7), `.git` and `node_modules`:
+- [x] Copy into the repo, skipping `.gitignore` (yours is kept), `README.md` (written in Phase 7), `.git` and `node_modules`:
 
 ```powershell
 Set-Location C:\Users\Admin\Desktop\credex-assignment; robocopy "$env:TEMP\scaf\cutcost" . /E /XD .git node_modules /XF .gitignore README.md
@@ -47,13 +47,13 @@ Set-Location C:\Users\Admin\Desktop\credex-assignment; robocopy "$env:TEMP\scaf\
 
 (robocopy exit codes 0–7 mean success.)
 
-- [ ] Merge any extra ignore lines from the scaffold into your `.gitignore`:
+- [x] Merge any extra ignore lines from the scaffold into your `.gitignore`:
 
 ```powershell
 $ours = Get-Content .gitignore; Get-Content "$env:TEMP\scaf\cutcost\.gitignore" | Where-Object { $_ -and $_ -notmatch '^#' -and $ours -notcontains $_ } | Add-Content .gitignore
 ```
 
-- [ ] Install and run:
+- [x] Install and run:
 
 ```powershell
 npm install
@@ -67,8 +67,8 @@ npm run dev
 
 ## Step 4 — Tests and CI
 
-- [ ] **DECIDE: test runner.** Options: Vitest, Jest. *(suggestion)* Vitest, lighter with TypeScript. Commands below assume Vitest.
-- [ ] Install, add scripts and a placeholder test:
+- [x] **DECIDE: test runner.** Options: Vitest, Jest. *(suggestion)* Vitest, lighter with TypeScript. Commands below assume Vitest.
+- [x] Install, add scripts and a placeholder test:
 
 ```powershell
 npm i -D vitest
@@ -80,14 +80,14 @@ npm pkg set "scripts.test=vitest run" "scripts.typecheck=tsc --noEmit"
 New-Item -ItemType Directory -Force tests | Out-Null; Set-Content tests\placeholder.test.ts "import { expect, test } from 'vitest';`ntest('placeholder', () => { expect(1 + 1).toBe(2); });"
 ```
 
-- [ ] Check the lint script exists: `npm run` lists scripts. If there's no `lint` script, add one for ESLint (**DECIDE** the exact command from the scaffold's ESLint setup).
-- [ ] Run all three locally. **Expected:** each exits clean (placeholder test: 1 passed).
+- [x] Check the lint script exists: `npm run` lists scripts. If there's no `lint` script, add one for ESLint (**DECIDE** the exact command from the scaffold's ESLint setup).
+- [x] Run all three locally. **Expected:** each exits clean (placeholder test: 1 passed).
 
 ```powershell
 npm run lint; npm run typecheck; npm test
 ```
 
-- [ ] Create `.github/workflows/ci.yml` *(Node 24 matches your local v24.21.0; check the current major tag of each action on its GitHub page)*:
+- [x] Create `.github/workflows/ci.yml` *(Node 24 matches your local v24.21.0; check the current major tag of each action on its GitHub page)*:
 
 ```powershell
 New-Item -ItemType Directory -Force .github\workflows | Out-Null
