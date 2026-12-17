@@ -1,6 +1,6 @@
 # RFC: CutCost — LLM API savings estimator for creator-tool teams
 
-**Status:** Draft · **Author:** Kartik Agrawal · **Reviewers:** [TBD] · **Date:** 16 Dec 2026
+**Status:** Draft · **Author:** Kartik Agrawal · **Reviewers:** [TBD] · **Date:** 16 Dec 2026 · **Updated:** 17 Dec 2026 (after Phase 2)
 
 Labels: [Decided] agreed · [Suggested] proposed, not explicitly agreed · [Rejected] dropped · [TBD] missing.
 
@@ -50,6 +50,8 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 
 **Routing split defaults** [Decided]: these are the shares of requests sent to a small model, adjustable with a slider and labelled as assumptions. Classification 70%, summarisation 50%, chat 60%, RAG 30%, code 20%, agentic 10%. Sources are in MODEL_TIERS.md; chat's 60% is backed by RouteLLM.
 
+**Prices and tiers** [Decided, Phase 2]: 16 current models from 6 providers (OpenAI, Anthropic, Google, Mistral, DeepSeek, and Groq as the hosted open-weight provider), each price traced to the provider's official page in PRICING_SOURCES.md and mirrored in `lib/pricing.ts`. DeepSeek and Groq each sell only two priced models. DeepSeek uses peak prices. Where a provider does not state whether batch and caching stack (Gemini, Mistral), the engine does not stack them. Quality tiers per task type are in MODEL_TIERS.md, based on each provider's own positioning, with judgment marked.
+
 **Results bands** [Decided, from the brief]: savings over $1,000/month show Meterline prominently. Savings under $50/month, or an efficient setup, are reported honestly with a price-drop signup.
 
 **Storage** [Suggested]: the report is saved in Neon at Calculate time with no personal data. The email attaches a lead later. Rate-limit and cap counters also live in Neon.
@@ -73,6 +75,11 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 | Counters in Neon | Suggested | Serverless keeps no memory | ARCHITECTURE prompt default |
 | Repo private until submission | Decided | User choice; must be public to submit | User choice |
 | 7-phase plan, committed | Decided | Risky work first | PLAN.md |
+| Groq as hosted open-weight provider | Decided | Only one of Groq/Together/Fireworks that publishes a batch discount and states batch+cache stacking | Groq docs, 17 Dec |
+| Two models for DeepSeek and Groq | Decided | Only two current models have public prices | Provider pages, 17 Dec |
+| DeepSeek at peak prices | Decided | Off-peak is half price; peak avoids overstating savings | DeepSeek pricing page |
+| Unstated batch+cache stacking = no stack | Decided | Conservative; avoids double-counting | Brief: "don't double-count" |
+| Tiers from provider positioning | Decided | No shared leaderboard checked for these exact versions; judgment marked | MODEL_TIERS.md |
 
 ## 7. Alternatives considered
 
@@ -84,6 +91,8 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 - **Image upload** [Rejected]: not required, not a listed bonus.
 - **Paste-your-bill analyzer as the main angle** [Rejected]: several such tools already exist.
 - **Margin check for founders** [Suggested, not chosen]: kept as future scope.
+- **Together AI or Fireworks as the open-weight provider** [Rejected]: no batch discount or stacking statement published on their pricing pages (17 Dec).
+- **Llama on Groq** [Rejected]: listed as "Contact Sales", no public price.
 - **Chat split at 40%** [Rejected]: RouteLLM suggests small models handle far more chat; raised to 60%.
 - **No PLAN.md** [Rejected]: initially skipped as overlapping ARCHITECTURE.md; later created and committed.
 
@@ -91,8 +100,9 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 
 - **Customer conversations:** 3 real ones are mandatory, and invented ones are an instant rejection. The user said there is no time for them. This is the highest risk.
 - **Time:** about 5 days left; commits needed on 5 of 6 days.
-- **Price accuracy:** third-party sources conflict, so every price must come from official pages, and they spot-check.
-- **Routing percentages** are judgment backed by limited benchmarks; RAG has no direct source.
+- **Price accuracy:** every price now comes from official pages, but some are derived from stated multipliers (OpenAI cache writes, Groq cache and batch, Mistral batch), Gemini 3.8 Flash doubles on 1 Jan 2027, and prices must be re-checked before submission. They spot-check.
+- **Tier placements** rest on provider positioning, not a shared benchmark; a reviewer could challenge cross-provider equivalence.
+- **Routing percentages** are judgment backed by limited benchmarks; RAG has no direct source. The SWE-Dev figures first cited from a blog were wrong and have been replaced with the paper's.
 - **Gemini free-tier limits** are not published as fixed and can change. Free-tier data may be used by Google (to verify).
 - **Neon cold start** makes the first request after idle slower.
 - **Vercel Hobby** is non-commercial only.
@@ -107,9 +117,9 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 | Exact limits: requests/IP/hour, max input chars, daily LLM cap, LLM timeout | [TBD] |
 | Results message for $50–$1,000/month savings | [TBD] |
 | Visual style | [TBD] |
-| BUILD_LOG Day 1: 15 or 16 Dec? | [TBD] |
-| Do batch and caching stack, per provider? | [TBD] |
-| Confirm RouteLLM and SWE-Dev numbers in the original papers | [TBD] |
+| ~~BUILD_LOG Day 1: 15 or 16 Dec?~~ Answered: 16 Dec | Decided |
+| ~~Do batch and caching stack, per provider?~~ Answered in PRICING_SOURCES.md: Anthropic yes (stated), OpenAI yes (inferred), Groq no (stated), Gemini and Mistral unverified (engine does not stack), DeepSeek has no batch | Decided |
+| ~~Confirm RouteLLM and SWE-Dev numbers in the original papers~~ RouteLLM: 13.40% GPT-4 calls at CPT(50%), 95% is the caption's score note. SWE-Dev: blog numbers wrong, replaced with paper's (Table 7 32B row still to confirm in the PDF) | Decided |
 
 ## 10. Rollout and success criteria
 

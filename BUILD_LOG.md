@@ -9,7 +9,7 @@
 
 ## Day 2 — 2026-12-17
 **Hours worked:** X
-**Shipped today:** Neon project and Resend sending-only API key created through the Claude connectors; `DATABASE_URL` and `RESEND_API_KEY` stored in `.env.local` and Vercel only; `.env.example` with the three variable names.
-**Learned:** `.gitignore` had a blanket `.env*` rule that also hid `.env.example`, so it needs an explicit `!.env.example` exception.
-**Stuck on:** Gemini API key not created yet. Customer outreach still not sent.
-**Tomorrow:** Phase 2 — collect prices from 6+ providers, write PRICING_SOURCES.md, finish MODEL_TIERS.md.
+**Shipped today:** Phase 2: PRICING_SOURCES.md (6 providers, 16 models, official URLs, batch/cache stacking per provider), `lib/pricing.ts` price data with a sourcing test, MODEL_TIERS.md tiers per task type, RouteLLM and SWE-Dev numbers checked against the papers. Groq chosen as the hosted open-weight provider. Neon project and Resend sending-only API key created through the Claude connectors; `DATABASE_URL` and `RESEND_API_KEY` stored in `.env.local` and Vercel only; `.env.example` with the three variable names.
+**Learned:** The SWE-Dev numbers in the blog I had cited (7B ≈23%, 32B ≈37%) do not match the paper (25.74% vs 43.64% Pass@1 easy), so secondary sources need checking. Providers disagree on whether batch and caching stack: Anthropic says yes, Groq says no, Gemini's pages contradict each other. Llama on Groq has no public price. `.gitignore` had a blanket `.env*` rule that also hid `.env.example`, so it needs an explicit `!.env.example` exception.
+**Stuck on:** DeepSeek and Groq only sell two priced models each, not three. Gemini API key not created yet. Customer outreach still not sent.
+**Tomorrow:** Phase 3 — deterministic cost engine with lever ordering and tests.

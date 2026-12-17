@@ -44,10 +44,10 @@ Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Lear
 
 **Goal:** every number the engine uses is sourced.
 
-- [ ] Collect prices for 6+ providers (OpenAI, Anthropic, Gemini, Mistral, DeepSeek, one hosted open-weight): flagship, mid-tier, smallest; input/output, cache and batch prices where published.
-- [ ] Check per provider whether batch and caching discounts stack.
-- [ ] Write PRICING_SOURCES.md: every price, official URL, date checked.
-- [ ] Finish MODEL_TIERS.md: quality tiers per task type with a source each; verify RouteLLM and SWE-Dev numbers from its "To verify" list.
+- [x] Collect prices for 6+ providers (OpenAI, Anthropic, Gemini, Mistral, DeepSeek, one hosted open-weight): flagship, mid-tier, smallest; input/output, cache and batch prices where published.
+- [x] Check per provider whether batch and caching discounts stack.
+- [x] Write PRICING_SOURCES.md: every price, official URL, date checked.
+- [x] Finish MODEL_TIERS.md: quality tiers per task type with a source each; verify RouteLLM and SWE-Dev numbers from its "To verify" list.
 
 **Files:** price data in the app, PRICING_SOURCES.md, MODEL_TIERS.md
 **Done when:** no price or tier without a source.
