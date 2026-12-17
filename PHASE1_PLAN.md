@@ -125,11 +125,11 @@ git add -A; git commit -m "chore: scaffold Next.js app with CI and placeholder t
 
 ## Step 5 — Deploy to Vercel Hobby
 
-- [ ] **DECIDE: GitHub integration or Vercel CLI.** *(suggestion)* GitHub integration: no CLI to install, redeploys on every push. CLI would need installing first (not installed). Steps below = integration.
-- [ ] 🔐 Browser: vercel.com → sign up / log in **with GitHub** (rokar0028) → Add New → Project → import `rokar0028/cutcost` (if the repo isn't listed, grant Vercel access to it when GitHub asks; it's private) → pick the **Hobby** plan if asked → framework should show Next.js → Deploy. (Labels may differ slightly.) Login is yours to enter; don't paste passwords anywhere.
+- [x] **DECIDE: GitHub integration or Vercel CLI.** *(suggestion)* GitHub integration: no CLI to install, redeploys on every push. CLI would need installing first (not installed). Steps below = integration.
+- [x] 🔐 Browser: vercel.com → sign up / log in **with GitHub** (rokar0028) → Add New → Project → import `rokar0028/cutcost` (if the repo isn't listed, grant Vercel access to it when GitHub asks; it's private) → pick the **Hobby** plan if asked → framework should show Next.js → Deploy. (Labels may differ slightly.) Login is yours to enter; don't paste passwords anywhere.
 - **Expected:** build finishes; Vercel shows a `*.vercel.app` URL.
 - **Verify:** open that URL in a private/incognito window: the Next.js starter page loads. Write the URL in your local note and BUILD_LOG.
-- [ ] Check CI is still green after this (Vercel doesn't change the repo).
+- [x] Check CI is still green after this (Vercel doesn't change the repo).
 
 ## Step 6 — Create Neon, Resend and Gemini accounts
 

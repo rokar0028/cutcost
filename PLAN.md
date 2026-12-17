@@ -29,7 +29,7 @@ Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Lear
 - [ ] Create public GitHub repo; `git init`; first commit today.
 - [ ] Scaffold Next.js + TypeScript app.
 - [ ] Add `.github/workflows/ci.yml`: lint, type-check, tests on every push to main (one placeholder test so it goes green).
-- [ ] Deploy to Vercel Hobby; confirm the live URL opens.
+- [x] Deploy to Vercel Hobby; confirm the live URL opens.
 - [ ] Create Neon, Resend and Gemini API accounts; keys only in server environment variables.
 - [ ] Move existing ARCHITECTURE.md and MODEL_TIERS.md into the repo.
 - [ ] BUILD_LOG.md entry.
