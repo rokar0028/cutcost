@@ -120,12 +120,12 @@ git add -A; git commit -m "docs: add pricing sources and model tiers"; git push
 
 ## End-of-phase checklist
 
-1. [ ] 6+ providers, 3 tiers each, every price has an official URL and a date.
-2. [ ] Batch/cache stacking recorded per provider (yes / no / unverified, with a source).
-3. [ ] `PRICING_SOURCES.md` matches the brief's format; `lib/pricing.ts` matches the markdown.
-4. [ ] `MODEL_TIERS.md`: every placement has a source or `judgment`; RouteLLM and SWE-Dev checked.
-5. [ ] Lint, type-check, tests and CI green.
-6. [ ] BUILD_LOG.md entry added; commit pushed.
+1. [~] 6+ providers, 3 tiers each, every price has an official URL and a date. *(6 providers, URLs and dates done; DeepSeek and Groq have only 2 priced models each.)*
+2. [x] Batch/cache stacking recorded per provider (yes / no / unverified, with a source).
+3. [x] `PRICING_SOURCES.md` matches the brief's format; `lib/pricing.ts` matches the markdown.
+4. [x] `MODEL_TIERS.md`: every placement has a source or `judgment`; RouteLLM and SWE-Dev checked.
+5. [x] Lint, type-check, tests and CI green.
+6. [x] BUILD_LOG.md entry added; commit pushed.
 
 ## Could block Phase 3 (cost engine)
 
