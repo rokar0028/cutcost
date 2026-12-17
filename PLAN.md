@@ -59,12 +59,12 @@ Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Lear
 
 **Goal:** a tested, deterministic engine.
 
-- [ ] Per-line lever order: routing OR downgrade (never both) → batch → caching → 20% committed.
-- [ ] "Must stay frontier" lines get no routing or downgrade.
-- [ ] Routing split defaults from MODEL_TIERS.md (classification 70%, summarisation 50%, chat 60%, RAG 30%, code 20%, agentic 10%).
-- [ ] Never show a more expensive model as savings.
-- [ ] Cost-engine tests (at least 5), including one proving levers aren't double-counted.
-- [ ] BUILD_LOG.md entry.
+- [x] Per-line lever order: routing OR downgrade (never both) → batch → caching → 20% committed.
+- [x] "Must stay frontier" lines get no routing or downgrade.
+- [x] Routing split defaults from MODEL_TIERS.md (classification 70%, summarisation 50%, chat 60%, RAG 30%, code 20%, agentic 10%).
+- [x] Never show a more expensive model as savings.
+- [x] Cost-engine tests (at least 5), including one proving levers aren't double-counted.
+- [x] BUILD_LOG.md entry.
 
 **Files:** cost engine + tests, BUILD_LOG.md
 **Done when:** engine tests pass in CI.

@@ -37,11 +37,11 @@ A model may serve a requirement if its tier for that task type is at or above th
 
 | Task type | Frontier | Good enough | Cheapest that works | Why |
 |---|---|---|---|---|
-| Chat | Astra, Opus 5.5, Carbon | Sol, Sonnet 5.5, 3.8 Flash, Large 4, V4 Pro, GPT-OSS 120B | All small models | Routing research shows a large share of chat is handled well by weaker models ([RouteLLM](https://arxiv.org/abs/2406.18665)) |
+| Chat | Astra, Opus 5.5, Carbon | Sol, Sonnet 5.5, 3.8 Flash, Large 4, V4 Pro, GPT-OSS 120B | All small models, plus Mistral Small 4 (judgment) | Routing research shows a large share of chat is handled well by weaker models ([RouteLLM](https://arxiv.org/abs/2406.18665)) |
 | Classification / extraction | Astra, Opus 5.5, Carbon | All mid and flagship models, plus Haiku 5.5, Luna, 2.5 Flash-Lite | Everything else | Short, structured output; small models are competitive ([Small LM review, Wiley 2026](https://onlinelibrary.wiley.com/doi/full/10.1111/exsy.70331)) |
 | Summarisation | Astra, Opus 5.5, Carbon | All mid and flagship models | All small models | Mixed results: short summaries are easy, long ones need bigger models ([Small LM review](https://onlinelibrary.wiley.com/doi/full/10.1111/exsy.70331)) |
 | RAG / Q&A | Astra, Opus 5.5, Carbon | All mid and flagship models | All small models | **Judgment**: no direct benchmark found; wrong answers hurt trust |
-| Code generation | Astra, Opus 5.5, Carbon | Sol, Sonnet 5.5, 3.8 Flash, Large 4, V4 Pro, GPT-OSS 120B | All small models | Larger models solve more tasks ([BigCodeBench](https://arxiv.org/abs/2406.15877)); SWE-Dev scores rise with model size (see section 2) |
+| Code generation | Astra, Opus 5.5, Carbon | Sol, Sonnet 5.5, 3.8 Flash, Large 4, V4 Pro, GPT-OSS 120B | All small models, plus Mistral Small 4 (judgment) | Larger models solve more tasks ([BigCodeBench](https://arxiv.org/abs/2406.15877)); SWE-Dev scores rise with model size (see section 2) |
 | Agentic / multi-step | Astra, Opus 5.5, Carbon | Sol, Sonnet 5.5, Large 4, V4 Pro | Remaining mid and flagship models only; no small models | **Judgment**: one weak step ruins the task; SWE-Dev's hard split stays low even for larger models (section 2) |
 
 **Where judgment was used:** cross-provider equivalence (for example, treating Mistral Large 4, DeepSeek V4 Pro and GPT-OSS 120B as "good enough" rather than frontier) rests on provider positioning and price, not on a shared benchmark. No public leaderboard covering all 16 of these exact model versions was checked. These placements should be re-checked against a public leaderboard before submission.
