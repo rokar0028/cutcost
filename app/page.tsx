@@ -17,7 +17,7 @@ export default function Home() {
       </header>
 
       <section aria-labelledby="form-heading">
-        <h2 id="form-heading" className="mb-5 font-display text-2xl font-semibold">Your workloads</h2>
+        <h2 id="form-heading" className="mb-5 font-display text-2xl font-semibold">Describe it, or fill in the form</h2>
         <Suspense fallback={<p className="rounded-2xl border border-ink/10 bg-white p-6 text-body">Loading your saved workload…</p>}>
           <WorkloadForm />
         </Suspense>

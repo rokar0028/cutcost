@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { restore } from '../app/workload-form';
+import { restore, restoreGuesses } from '../app/workload-form';
 
 const KEY = 'cutcost.workload.v1';
 function withStorage(value: string | null) {
@@ -42,5 +42,25 @@ describe('restore() saved form state', () => {
     expect(restore()).toHaveLength(1);
     withStorage(JSON.stringify(Array.from({ length: 21 }, (_, i) => ({ id: String(i) }))));
     expect(restore()[0].id).toBe('line-1');
+  });
+});
+
+describe('restoreGuesses() saved "AI guess" marks', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const stub = (value: string | null) =>
+    vi.stubGlobal('localStorage', { getItem: (k: string) => (k === 'cutcost.inferred.v1' ? value : null) });
+
+  it('keeps well-formed entries and drops malformed ones instead of crashing', () => {
+    stub(JSON.stringify({ a: { label: 'Bot', fields: ['model', 7] }, b: {}, c: 'x', d: { fields: ['quality'] } }));
+    expect(restoreGuesses()).toEqual({ a: { label: 'Bot', fields: ['model'] }, d: { label: '', fields: ['quality'] } });
+  });
+
+  it('returns no marks for missing, corrupt or array storage', () => {
+    stub(null);
+    expect(restoreGuesses()).toEqual({});
+    stub('{bad');
+    expect(restoreGuesses()).toEqual({});
+    stub('[1,2]');
+    expect(restoreGuesses()).toEqual({});
   });
 });
