@@ -97,12 +97,12 @@ Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Lear
 
 **Goal:** plain-English intake works, fails safely, and is capped.
 
-- [ ] DECIDE: exact limits: requests per IP per hour, max input characters, daily LLM cap, LLM timeout. Fill the TODOs in ARCHITECTURE.md.
-- [ ] Intake server route: max input length → rate limit + daily cap (counters in Neon) → Gemini JSON call with timeout → schema validation.
-- [ ] Review screen: AI-filled fields editable, inferred values marked.
-- [ ] Fallback to the manual form with a clear message on failure, timeout, invalid output, rate limit or cap.
-- [ ] LLM output validation tests (at least 2).
-- [ ] Write PROMPTS.md: full prompt, output schema, why, what didn't work.
+- [x] DECIDE: exact limits: requests per IP per hour, max input characters, daily LLM cap, LLM timeout. Fill the TODOs in ARCHITECTURE.md.
+- [x] Intake server route: max input length → rate limit + daily cap (counters in Neon) → Gemini JSON call with timeout → schema validation.
+- [x] Review screen: AI-filled fields editable, inferred values marked.
+- [x] Fallback to the manual form with a clear message on failure, timeout, invalid output, rate limit or cap.
+- [x] LLM output validation tests (at least 2).
+- [x] Write PROMPTS.md: full prompt, output schema, why, what didn't work.
 - [ ] Hold customer conversation 2.
 - [ ] Draft GTM.md.
 - [ ] BUILD_LOG.md entry.
