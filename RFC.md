@@ -56,7 +56,7 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 
 **Storage** [Suggested]: the report is saved in Neon at Calculate time with no personal data. The email attaches a lead later. Rate-limit and cap counters also live in Neon.
 
-**Abuse protection** [Decided]: per-IP rate limiting, a maximum input length, and our own daily LLM cap. The exact values are [TBD].
+**Abuse protection** [Decided]: per-IP rate limiting (10 intake, 30 calculate per hour, IPs stored as an HMAC), a 2,000-character input limit, a daily cap of 200 LLM calls, and a 10 s LLM timeout. See PHASE5_PLAN.md.
 
 ## 6. Decision log
 
@@ -85,6 +85,13 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 | Calculate = Route Handler, zod schema, Neon HTTP driver | Decided | JSON list of lines; one schema for form, route and intake; one query per request | Next 16 docs, Neon README |
 | Calculate route capped at 20 lines and 50 KB, no per-IP limit yet | Decided | Brief requires limits on lead + LLM routes only; revisit in Phase 5 | PHASE4_PLAN.md, 18 Dec |
 | Unstated batch+cache stacking = no stack | Decided | Conservative; avoids double-counting | Brief: "don't double-count" |
+| Intake limits: 2,000 chars, 10/IP/hour, 200 calls/day, 10 s timeout | Decided | Under $5/day even at 2027 paid prices; real users stay well under | PHASE5_PLAN.md, 18 Dec |
+| Per-IP limit on calculate: 30/hour | Decided | Stops anyone filling the reports table | PHASE5_PLAN.md, 18 Dec |
+| IPs stored as HMAC with a secret | Decided | A plain hash of an IPv4 address can be reversed | PHASE5_PLAN.md, 18 Dec |
+| EEA/CH/UK visitors skip the AI | Decided | Gemini free-tier terms allow only paid services for users there | Gemini API terms, 18 Dec |
+| AI fill replaces form lines, with a restore link | Decided | The example line would otherwise get calculated by mistake | PHASE5_PLAN.md, 18 Dec |
+| Gemini endpoint: smoke-test, prefer Interactions API | Decided | Docs moved recently; field names unconfirmed | Gemini docs, 18 Dec |
+| Phase 5 in three commits | Decided | Clearer git history | PHASE5_PLAN.md, 18 Dec |
 | Tiers from provider positioning | Decided | No shared leaderboard checked for these exact versions; judgment marked | MODEL_TIERS.md |
 
 ## 7. Alternatives considered
@@ -120,7 +127,7 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 |---|---|
 | Who are the 3 customer conversations with? | [TBD] |
 | How will we work: user codes with Claude teaching, or Claude scaffolds? | [TBD] |
-| Exact limits: requests/IP/hour, max input chars, daily LLM cap, LLM timeout | [TBD] |
+| ~~Exact limits~~ Answered: 2,000 chars, 10 intake/IP/hour, 30 calculate/IP/hour, 200 LLM calls/day, 10 s timeout | Decided |
 | ~~Results message for $50–$1,000/month savings~~ Answered: plain savings + one quiet Meterline line | Decided |
 | ~~Visual style~~ Answered: pitch deck palette and fonts | Decided |
 | ~~BUILD_LOG Day 1: 15 or 16 Dec?~~ Answered: 16 Dec | Decided |

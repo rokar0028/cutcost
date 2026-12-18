@@ -30,8 +30,8 @@ All server routes run on Vercel (Hobby). The Gemini key and database credentials
 
 1. **Input.** The visitor either types a description into the plain-English box or fills in the manual form. Form state persists across reloads.
 2. **Intake (optional AI step).** The text goes to the intake server route, which:
-   - rejects input over the maximum length (TODO: max input characters);
-   - checks the per-IP rate limit and the daily LLM cap in Neon;
+   - rejects input over 2,000 characters;
+   - checks the per-IP rate limit (10 per hour) and the daily LLM cap (200 calls) in Neon; IPs are stored only as an HMAC hash;
    - calls Gemini for structured/JSON output;
    - validates the response against a schema in code.
    On failure, timeout, invalid output, rate limit or daily cap, the route returns a clear message and the visitor continues with the manual form. The app works fully with AI off.
@@ -65,13 +65,14 @@ TODO: my own reasoning.
 **Cost**
 - The LLM is used in one place only: converting plain English into workload lines. All cost math is deterministic code.
 - At most one LLM call per intake submission. Assumption: no automatic retries; a failure falls back to the manual form.
-- Maximum input length is enforced before the call (TODO: max input characters).
-- Per-IP rate limit on the intake route and the lead form (TODO: requests per IP per hour).
-- Hard daily cap on LLM calls, counted in Neon (TODO: daily LLM call cap). The free tier costs $0, so the cap is the documented safety limit the brief requires rather than a money guard today.
+- Maximum input length is 2,000 characters, enforced in the browser and again on the server before the call.
+- Per-IP rate limit: 10 intake requests per hour. The calculate route gets 30 per hour; the lead form reuses the same limiter in Phase 6. Counters store an HMAC of the IP, never the raw IP.
+- Hard daily cap of 200 LLM calls for the whole app, counted in Neon and reset at 00:00 UTC. The key's project has no billing, so the free tier costs $0. Even if billing were turned on, 200 calls × about $0.0184 (≈2,000 input + 2,048 max output tokens at Gemini 3.8 Flash's 2027 paid price) ≈ $3.68/day, under the brief's $5/day. Token counts are estimates until measured in the Phase 5 smoke test.
+- Visitors from the EEA, Switzerland and the UK skip the AI and use the manual form: Gemini's terms allow only paid services for users there.
 - **When the cap is hit:** the intake route skips the LLM and returns a message, and the visitor uses the manual form. Calculation, results, saving and sharing keep working.
 
 **Latency**
-- The LLM call has a timeout (TODO: LLM timeout). On timeout, the visitor gets the manual form with the extracted fields left empty.
+- The LLM call has a 10-second timeout (route `maxDuration` 15 s). On timeout, the visitor gets the manual form with the extracted fields left empty.
 - The cost engine is deterministic and needs no external call beyond saving the report. Assumption: engine runs in the calculate server route.
 - The first request after Neon's idle suspend is slower. Assumption: the UI shows a loading state during that request.
 
