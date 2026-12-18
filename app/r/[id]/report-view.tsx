@@ -127,7 +127,9 @@ function BandMessage({ band, monthly, committed }: { band: Band; monthly: number
       <section aria-label="Already lean" className="rounded-2xl border border-ink/10 bg-white p-6 sm:p-8">
         <h2 className="font-display text-2xl font-semibold">We won&rsquo;t invent savings</h2>
         <p className="mt-3 max-w-2xl text-body">
-          We found {usd(Math.max(monthly, 0))} a month, almost all of it from the committed discount or too small to chase.
+          {monthly > 0
+            ? <>We found {usd(monthly)} a month, almost all of it from the committed discount or too small to chase.</>
+            : <>We found nothing to cut: you&rsquo;re already on the cheapest model that fits, with no volume to discount.</>}{' '}
           Prices drop often, so we can tell you when one changes your numbers.
         </p>
         <ComingSoonForm label="Tell me when prices drop for my stack" />

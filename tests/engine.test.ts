@@ -107,3 +107,16 @@ test('every priced model has a tier entry for every task type', () => {
     for (const m of MODELS) expect(`${m.provider}/${m.id}` in TIERS[task], `${task}: ${m.id}`).toBe(true);
   }
 });
+
+test('reason never claims a model meets a quality need its tier is below', () => {
+  const base = { id: 'x', requestsPerMonth: 100000, inputTokens: 1000, outputTokens: 500, prefixShare: 0, deferrableShare: 0 };
+  // Ministral 3B is only "cheapest that works" for chat, so it does not meet "good enough".
+  const low = calculateLine({ ...base, model: 'mistral/ministral-3-3b-25-12', taskType: 'chat', quality: 'good_enough' });
+  expect(low.reason).toContain('rated below your good-enough need');
+  // DeepSeek V4 Pro is not frontier for agentic.
+  const notFrontier = calculateLine({ ...base, model: 'deepseek/deepseek-v4-pro', taskType: 'agentic', quality: 'frontier' });
+  expect(notFrontier.reason).toContain('rated below your frontier need');
+  // A model that does meet the need keeps the original wording.
+  const ok = calculateLine({ ...base, model: 'anthropic/claude-opus-5-5', taskType: 'chat', quality: 'frontier' });
+  expect(ok.reason).toBe('You asked to stay on a frontier model, so Claude Opus 5.5 stays.');
+});

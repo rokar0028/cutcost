@@ -109,6 +109,11 @@ function reasonFor(line: WorkloadLine, current: ModelPrice, change: ModelChange,
     const small = BY_KEY.get(change.small)!;
     return `Sending the easy ${Math.round(change.share * 100)}% of ${task} requests to ${small.name} keeps the hard ones on ${current.name}.`;
   }
+  const tier = tierOf(line.taskType, keyOf(current));
+  if (tier === null || RANK[tier] < RANK[line.quality]) {
+    // Never claim the current model meets a need its tier says it doesn't.
+    return `${current.name} is rated below your ${need} need for ${task}, so only pricing levers apply; the options below show models that meet it.`;
+  }
   if (line.quality === 'frontier') return `You asked to stay on a frontier model, so ${current.name} stays.`;
   return `${current.name} is already the cheapest model that meets your ${need} need for ${task}.`;
 }

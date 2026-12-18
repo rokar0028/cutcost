@@ -45,6 +45,10 @@ describe('ReportView', () => {
   });
 
   it('says so honestly when savings are small or the setup is already lean', () => {
+    const zero = calculateReport([{ ...lean, requestsPerMonth: 0 }]);
+    const zeroHtml = renderToString(<ReportView report={zero} pricesCheckedAt="2026-12-17" />);
+    expect(zeroHtml).toContain('We found nothing to cut');
+    expect(zeroHtml).not.toContain('We found <!-- -->$0');
     expect(bandFor(calculateReport([{ ...captionBot, requestsPerMonth: 1000 }]))).toBe('low'); // under $50
     const leanReport = calculateReport([lean]); // $1,500/month, $300 saved only by the committed discount
     expect(leanReport.currentMonthly).toBeCloseTo(1500, 6);
