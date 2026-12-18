@@ -1,0 +1,48 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../lib/db', () => ({ saveReport: vi.fn(async () => 'abcdefghijkl') }));
+
+import { POST } from '../app/api/calculate/route';
+import { saveReport } from '../lib/db';
+import { calculateReport } from '../lib/engine';
+import type { WorkloadLine } from '../lib/engine-types';
+
+const captionBot: WorkloadLine = {
+  id: 'a', model: 'anthropic/claude-opus-5-5', requestsPerMonth: 100_000, inputTokens: 1000, outputTokens: 500,
+  taskType: 'chat', quality: 'frontier', prefixShare: 0.8, deferrableShare: 0.5,
+};
+const post = (body: unknown) =>
+  POST(new Request('http://localhost/api/calculate', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }));
+
+describe('POST /api/calculate', () => {
+  beforeEach(() => vi.mocked(saveReport).mockClear());
+
+  it('returns an id for valid input and saves input and result', async () => {
+    const res = await post({ lines: [captionBot] });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ id: 'abcdefghijkl' });
+    expect(saveReport).toHaveBeenCalledTimes(1);
+  });
+
+  it('stores exactly what the engine calculates', async () => {
+    await post({ lines: [captionBot] });
+    const [input, result] = vi.mocked(saveReport).mock.calls[0];
+    expect(input).toEqual([captionBot]);
+    expect(result).toEqual(calculateReport([captionBot]));
+    expect(result.currentMonthly).toBeCloseTo(1400, 6);
+    expect(result.optimisedMonthly).toBeCloseTo(697.96608, 6);
+  });
+
+  it('rejects invalid input with 400 and saves nothing', async () => {
+    const res = await post({ lines: [{ ...captionBot, prefixShare: 2 }] });
+    expect(res.status).toBe(400);
+    expect((await res.json()).issues[0].path).toEqual(['lines', 0, 'prefixShare']);
+    expect((await post('not json')).status).toBe(400);
+    expect(saveReport).not.toHaveBeenCalled();
+  });
+
+  it('rejects oversized bodies with 413', async () => {
+    const res = await post({ lines: [captionBot], pad: 'x'.repeat(60_000) });
+    expect(res.status).toBe(413);
+  });
+});

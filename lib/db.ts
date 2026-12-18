@@ -1,0 +1,28 @@
+import { randomBytes } from 'node:crypto';
+import { neon } from '@neondatabase/serverless';
+import type { Report, WorkloadLine } from './engine-types';
+import { MODELS } from './pricing';
+
+export type StoredReport = { input: WorkloadLine[]; result: Report; pricesCheckedAt: string };
+
+function sql() {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error('DATABASE_URL is not set');
+  return neon(url);
+}
+
+export async function saveReport(input: WorkloadLine[], result: Report): Promise<string> {
+  const id = randomBytes(9).toString('base64url');
+  const checked = MODELS.map((m) => m.checkedAt).sort()[0];
+  await sql()`insert into reports (id, input, result, prices_checked_at)
+    values (${id}, ${JSON.stringify(input)}::jsonb, ${JSON.stringify(result)}::jsonb, ${checked})`;
+  return id;
+}
+
+export async function getReport(id: string): Promise<StoredReport | null> {
+  if (!/^[A-Za-z0-9_-]{12}$/.test(id)) return null;
+  const rows = await sql()`select input, result, prices_checked_at::text as checked from reports where id = ${id}`;
+  if (rows.length === 0) return null;
+  const r = rows[0];
+  return { input: r.input, result: r.result, pricesCheckedAt: r.checked };
+}

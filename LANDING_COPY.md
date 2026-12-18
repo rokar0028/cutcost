@@ -1,0 +1,40 @@
+# LANDING_COPY.md — CutCost
+
+Draft, 18 Dec 2026. The hero, subheadline and CTA are live on the home page.
+
+## Hero headline (7 words)
+
+Cut your LLM bill. Keep your quality.
+
+## Subheadline (23 words)
+
+Describe your workload and see which cheaper models, caching and batch pricing you're missing, with every price traced to the provider's own page.
+
+## Primary CTA
+
+Check my savings
+
+## Social proof block
+
+> **MOCKED: placeholder, not real data.** To be replaced with real, permitted quotes from customer conversations.
+>
+> - [N] reports run
+> - [N] models compared across 6 providers
+> - [$N] a month in savings found
+
+## FAQ
+
+**Is my data stored?**
+Only the workload numbers you enter (models, request volumes, token counts and shares), so your report has a link you can share. No login, no IP address, and no email unless you choose to save the report. The shared version never shows your email or company.
+
+**How accurate is this?**
+The maths is deterministic code, not AI: list prices × your volumes, with each lever applied once, in a fixed order. It is only as accurate as your inputs and a few stated assumptions: you use no caching or batch today, the share of easy requests a small model can take, and a 20% committed discount. Every assumption is shown on the report.
+
+**Where do the prices come from?**
+Each provider's own pricing page, checked by hand. The date is on every report. The full list, with links, is in PRICING_SOURCES.md.
+
+**Why should I trust a "good enough" model?**
+We only suggest models that public benchmarks or the provider's own docs place at your quality level for that task. The sources are in MODEL_TIERS.md. If quality can't change, choose "must stay frontier" and we'll only use pricing levers.
+
+**What is Meterline and why is this free?**
+Meterline sells committed-use LLM capacity and runs a routing gateway. The tool is free because teams with large savings may want help capturing them. If your savings are small, we'll say so.

@@ -78,6 +78,12 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 | Groq as hosted open-weight provider | Decided | Only one of Groq/Together/Fireworks that publishes a batch discount and states batch+cache stacking | Groq docs, 17 Dec |
 | Two models for DeepSeek and Groq | Decided | Only two current models have public prices | Provider pages, 17 Dec |
 | DeepSeek at peak prices | Decided | Off-peak is half price; peak avoids overstating savings | DeepSeek pricing page |
+| "Already efficient" = under 5% saved before the committed discount | Decided | The 20% discount means no report ever shows $0 saved | PHASE4_PLAN.md, 18 Dec |
+| $50–$1,000/month: plain savings + one quiet Meterline line | Decided | Honest without overselling | PHASE4_PLAN.md, 18 Dec |
+| Price-drop and report email forms shown disabled until Phase 6 | Decided | Store emails only once the lead route has its rate limit | Brief: abuse protection on the lead form |
+| Visual style: pitch deck palette, Space Grotesk + Inter | Decided | Orange = today, green = saved; pitch and product match | PHASE4_PLAN.md, 18 Dec |
+| Calculate = Route Handler, zod schema, Neon HTTP driver | Decided | JSON list of lines; one schema for form, route and intake; one query per request | Next 16 docs, Neon README |
+| Calculate route capped at 20 lines and 50 KB, no per-IP limit yet | Decided | Brief requires limits on lead + LLM routes only; revisit in Phase 5 | PHASE4_PLAN.md, 18 Dec |
 | Unstated batch+cache stacking = no stack | Decided | Conservative; avoids double-counting | Brief: "don't double-count" |
 | Tiers from provider positioning | Decided | No shared leaderboard checked for these exact versions; judgment marked | MODEL_TIERS.md |
 
@@ -115,8 +121,8 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 | Who are the 3 customer conversations with? | [TBD] |
 | How will we work: user codes with Claude teaching, or Claude scaffolds? | [TBD] |
 | Exact limits: requests/IP/hour, max input chars, daily LLM cap, LLM timeout | [TBD] |
-| Results message for $50–$1,000/month savings | [TBD] |
-| Visual style | [TBD] |
+| ~~Results message for $50–$1,000/month savings~~ Answered: plain savings + one quiet Meterline line | Decided |
+| ~~Visual style~~ Answered: pitch deck palette and fonts | Decided |
 | ~~BUILD_LOG Day 1: 15 or 16 Dec?~~ Answered: 16 Dec | Decided |
 | ~~Do batch and caching stack, per provider?~~ Answered in PRICING_SOURCES.md: Anthropic yes (stated), OpenAI yes (inferred), Groq no (stated), Gemini and Mistral unverified (engine does not stack), DeepSeek has no batch | Decided |
 | ~~Confirm RouteLLM and SWE-Dev numbers in the original papers~~ RouteLLM: 13.40% GPT-4 calls at CPT(50%), 95% is the caption's score note. SWE-Dev: blog numbers wrong, replaced with paper's (Table 7 32B row still to confirm in the PDF) | Decided |

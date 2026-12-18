@@ -95,7 +95,7 @@ function pipeline(portions: Portion[], line: WorkloadLine): Steps {
   return { afterModel, afterBatch, afterCaching };
 }
 
-const money = (x: number) => `$${Math.abs(x).toFixed(2)}`;
+const money = (x: number) => Math.abs(x).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: Math.abs(x) >= 100 ? 0 : 2 });
 
 function reasonFor(line: WorkloadLine, current: ModelPrice, change: ModelChange, current0: number): string {
   const task = TASK_LABEL[line.taskType];

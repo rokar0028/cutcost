@@ -76,16 +76,16 @@ Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Lear
 
 **Goal:** a visitor can enter workloads manually and see a full results page.
 
-- [ ] Workload form: multiple lines, all fields (provider/model, requests/month, input/output tokens, task type, quality requirement, repeated-prefix %, deferrable %); persists across reloads; input validation.
-- [ ] Routing split slider, labelled as an assumption.
-- [ ] Calculate server route: runs the engine, saves the report in Neon (no personal data).
-- [ ] Results page: headline numbers, per-line breakdown with one-sentence reason, top-3 models per line, lever chart, lever order shown.
-- [ ] Bands: >$1,000/month shows Meterline prominently; <$50/month or efficient says so honestly + price-drop signup.
-- [ ] DECIDE: message for savings between $50 and $1,000/month.
-- [ ] DECIDE: visual style.
-- [ ] Draft LANDING_COPY.md (hero, subheadline, CTA, mocked social proof, 5-question FAQ).
+- [x] Workload form: multiple lines, all fields (provider/model, requests/month, input/output tokens, task type, quality requirement, repeated-prefix %, deferrable %); persists across reloads; input validation.
+- [x] Routing split slider, labelled as an assumption.
+- [x] Calculate server route: runs the engine, saves the report in Neon (no personal data).
+- [x] Results page: headline numbers, per-line breakdown with one-sentence reason, top-3 models per line, lever chart, lever order shown.
+- [x] Bands: >$1,000/month shows Meterline prominently; <$50/month or efficient says so honestly + price-drop signup.
+- [x] DECIDE: message for savings between $50 and $1,000/month.
+- [x] DECIDE: visual style.
+- [x] Draft LANDING_COPY.md (hero, subheadline, CTA, mocked social proof, 5-question FAQ).
 - [ ] Hold customer conversation 1 if available.
-- [ ] BUILD_LOG.md entry.
+- [x] BUILD_LOG.md entry.
 
 **Files:** form, calculate route, results page, LANDING_COPY.md, BUILD_LOG.md
 **Done when:** manual input → results works on the live URL.

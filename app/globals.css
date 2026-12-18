@@ -1,26 +1,19 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Palette shared with the pitch deck. Accent is for dark backgrounds only; use saved for green text on light. */
+@theme {
+  --color-paper: #F6F4EE;
+  --color-paper-2: #ECE8DD;
+  --color-ink: #12161F;
+  --color-body: #3F4654;
+  --color-accent: #3DDC97;
+  --color-saved: #0F7A50;
+  --color-today: #B4410C;
+  --font-display: var(--font-space-grotesk);
+  --font-sans: var(--font-inter);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
 }

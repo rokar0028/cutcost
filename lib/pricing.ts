@@ -62,3 +62,12 @@ export const MODELS: ModelPrice[] = [
   { provider: 'groq', id: 'openai/gpt-oss-120b', name: 'GPT-OSS 120B (Groq)', tier: 'flagship', inputPerM: 0.33, outputPerM: 0.71, cacheWritePerM: 0.33, cacheReadPerM: 0.165, batchInputPerM: 0.165, batchOutputPerM: 0.355, batchCacheStack: 'no', sourceUrl: GROQ, checkedAt: CHECKED },
   { provider: 'groq', id: 'openai/gpt-oss-20b', name: 'GPT-OSS 20B (Groq)', tier: 'small', inputPerM: 0.17, outputPerM: 0.36, cacheWritePerM: 0.17, cacheReadPerM: 0.085, batchInputPerM: 0.085, batchOutputPerM: 0.18, batchCacheStack: 'no', sourceUrl: GROQ, checkedAt: CHECKED },
 ];
+
+export const PROVIDER_NAMES: Record<string, string> = {
+  openai: 'OpenAI', anthropic: 'Anthropic', google: 'Google', mistral: 'Mistral', deepseek: 'DeepSeek', groq: 'Groq',
+};
+
+/** Display name for a `provider/id` key; falls back to the key itself. */
+export function modelName(key: string): string {
+  return MODELS.find((m) => `${m.provider}/${m.id}` === key)?.name ?? key;
+}
