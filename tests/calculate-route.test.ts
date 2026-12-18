@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../lib/db', () => ({ saveReport: vi.fn(async () => 'abcdefghijkl') }));
+vi.mock('../lib/limits', async (orig) => ({ ...(await orig<typeof import('../lib/limits')>()), hit: vi.fn(async () => true) }));
 
 import { POST } from '../app/api/calculate/route';
 import { saveReport } from '../lib/db';
+import { hit } from '../lib/limits';
 import { calculateReport } from '../lib/engine';
 import type { WorkloadLine } from '../lib/engine-types';
 
@@ -15,7 +17,22 @@ const post = (body: unknown) =>
   POST(new Request('http://localhost/api/calculate', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }));
 
 describe('POST /api/calculate', () => {
-  beforeEach(() => vi.mocked(saveReport).mockClear());
+  beforeEach(() => {
+    vi.mocked(saveReport).mockClear();
+    vi.mocked(hit).mockResolvedValue(true);
+    process.env.IP_HASH_SECRET = 'test-secret';
+  });
+
+  it('returns 429 past the per-IP limit and saves nothing', async () => {
+    vi.mocked(hit).mockResolvedValueOnce(false);
+    expect((await post({ lines: [captionBot] })).status).toBe(429);
+    expect(saveReport).not.toHaveBeenCalled();
+  });
+
+  it('still calculates if the limiter is down (fails open)', async () => {
+    vi.mocked(hit).mockRejectedValueOnce(new Error('neon down'));
+    expect((await post({ lines: [captionBot] })).status).toBe(200);
+  });
 
   it('returns an id for valid input and saves input and result', async () => {
     const res = await post({ lines: [captionBot] });

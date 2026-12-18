@@ -1,10 +1,19 @@
 import { calculateReport } from '../../../lib/engine';
 import { saveReport } from '../../../lib/db';
 import { WorkloadSchema } from '../../../lib/schema';
+import { hit, ipKey, LIMITS } from '../../../lib/limits';
 
 const MAX_BODY_BYTES = 50_000;
 
 export async function POST(request: Request) {
+  try {
+    if (!(await hit(`calc:${ipKey(request)}`, 'hour', LIMITS.calculatePerIpPerHour))) {
+      return Response.json({ error: 'Too many reports from your network this hour. Please try again later.' }, { status: 429 });
+    }
+  } catch (err) {
+    console.error('calculate rate limit unavailable', err); // fail open: the brief requires limits on the lead and LLM routes only
+  }
+
   const text = await request.text();
   if (text.length > MAX_BODY_BYTES) return Response.json({ error: 'Request too large.' }, { status: 413 });
 

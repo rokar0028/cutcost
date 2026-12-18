@@ -5,7 +5,7 @@ import { MODELS } from './pricing';
 
 export type StoredReport = { input: WorkloadLine[]; result: Report; pricesCheckedAt: string };
 
-function sql() {
+export function sql() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL is not set');
   return neon(url);
