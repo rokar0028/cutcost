@@ -190,9 +190,9 @@ Monthly savings = `currentMonthly − optimisedMonthly`.
 
 ## Step 9 — Ship and log
 
-- [ ] Run `npm run lint`, `npm run typecheck` and `npm test`. All must be green.
-- [ ] Commit `feat: add workload form, calculate route and results page`, push, and wait for the Vercel deploy. `DATABASE_URL` is already set in Vercel.
-- [ ] End-to-end on the live URL:
+- [x] Run `npm run lint`, `npm run typecheck` and `npm test`. All must be green.
+- [x] Commit `feat: add workload form, calculate route and results page`, push, and wait for the Vercel deploy. `DATABASE_URL` is already set in Vercel.
+- [x] End-to-end on the live URL (18 Dec: form loads, calculate returns an id, /r/[id] shows $1,400 → $698, bad input 400, unknown id 404):
   - enter 2 lines
   - reload, and check that both are kept
   - calculate
