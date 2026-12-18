@@ -42,7 +42,7 @@ export default function ReportView({ report, pricesCheckedAt }: { report: Report
         <Link href="/" className="text-sm text-body underline hover:text-ink">← Edit workload</Link>
         <p className="mt-6 text-sm font-semibold uppercase tracking-widest text-saved">CutCost report</p>
         <h1 className="mt-3 font-display text-3xl font-semibold sm:text-5xl">
-          {monthly > 0 ? `You could save ${usd(report.annualSavings)} a year` : 'No savings found'}
+          {monthly <= 0 ? 'No savings found' : band === 'low' ? 'Your setup is already lean' : `You could save ${usd(report.annualSavings)} a year`}
         </h1>
         <dl className="mt-8 grid gap-4 sm:grid-cols-3">
           <Stat label="Today" value={usd(report.currentMonthly)} unit="per month" tone="text-today" />
@@ -51,7 +51,7 @@ export default function ReportView({ report, pricesCheckedAt }: { report: Report
         </dl>
       </header>
 
-      <BandMessage band={band} monthly={monthly} />
+      <BandMessage band={band} monthly={monthly} committed={report.byLever.committed} />
 
       <section aria-labelledby="levers">
         <h2 id="levers" className="font-display text-2xl font-semibold">Where the savings come from</h2>
@@ -107,7 +107,8 @@ function Stat({ label, value, unit, tone, dark }: { label: string; value: string
   );
 }
 
-function BandMessage({ band, monthly }: { band: Band; monthly: number }) {
+function BandMessage({ band, monthly, committed }: { band: Band; monthly: number; committed: number }) {
+  const selfServe = monthly - committed;
   if (band === 'high') {
     return (
       <section aria-label="Meterline" className="rounded-2xl bg-ink p-6 text-paper sm:p-8">
@@ -124,9 +125,9 @@ function BandMessage({ band, monthly }: { band: Band; monthly: number }) {
   if (band === 'low') {
     return (
       <section aria-label="Already lean" className="rounded-2xl border border-ink/10 bg-white p-6 sm:p-8">
-        <h2 className="font-display text-2xl font-semibold">Your setup is already lean</h2>
+        <h2 className="font-display text-2xl font-semibold">We won&rsquo;t invent savings</h2>
         <p className="mt-3 max-w-2xl text-body">
-          We found {usd(Math.max(monthly, 0))} a month, almost all of it from the committed discount or too small to chase. We won&rsquo;t invent savings.
+          We found {usd(Math.max(monthly, 0))} a month, almost all of it from the committed discount or too small to chase.
           Prices drop often, so we can tell you when one changes your numbers.
         </p>
         <ComingSoonForm label="Tell me when prices drop for my stack" />
@@ -137,8 +138,17 @@ function BandMessage({ band, monthly }: { band: Band; monthly: number }) {
     <section aria-label="Save this report" className="rounded-2xl border border-ink/10 bg-white p-6 sm:p-8">
       <h2 className="font-display text-2xl font-semibold">{usd(monthly)} a month is worth taking</h2>
       <p className="mt-3 max-w-2xl text-body">
-        Most of it comes from the changes below, which you can make yourself. If you&rsquo;d rather not manage it,
-        Meterline&rsquo;s committed capacity covers the discount line for you.
+        {selfServe >= committed ? (
+          <>
+            Most of it, {usd(selfServe)} a month, comes from the changes below, which you can make yourself. The other{' '}
+            {usd(committed)} is Meterline&rsquo;s committed discount.
+          </>
+        ) : (
+          <>
+            {usd(committed)} a month of it is Meterline&rsquo;s committed discount. The other {usd(selfServe)} comes from the
+            changes below, which you can make yourself.
+          </>
+        )}
       </p>
       <SaveCta />
     </section>
@@ -189,7 +199,13 @@ function LineBlock({ line, index }: { line: LineResult; index: number }) {
 
       <div className="mt-5 overflow-x-auto">
         <table className="w-full min-w-[32rem] text-left text-sm">
-          <caption className="mb-2 text-left font-medium">Top 3 model options (before the committed discount)</caption>
+          <caption className="mb-2 text-left">
+            <span className="font-medium">Top 3 model options</span>{' '}
+            <span className="text-body">
+              Costs include batch and caching but not the committed discount. Trade-offs compare each model with{' '}
+              {modelName(line.currentModel)} on the same terms.
+            </span>
+          </caption>
           <thead className="text-body">
             <tr className="border-b border-ink/10">
               <th scope="col" className="py-2 pr-4 font-medium">Model</th>

@@ -31,9 +31,17 @@ describe('ReportView', () => {
     expect(renderToString(<ReportView report={report} pricesCheckedAt="2026-12-17" />)).toContain('Capture more of this with Meterline');
   });
 
-  it('uses the middle message between $50 and $1,000/month', () => {
-    const report = calculateReport([captionBot]); // saves about $702/month
-    expect(bandFor(report)).toBe('mid');
+  it('uses the middle message between $50 and $1,000/month, and names where most of it comes from', () => {
+    const selfServe = calculateReport([captionBot]); // $702/month, $527 of it from batch and caching
+    expect(bandFor(selfServe)).toBe('mid');
+    expect(renderToString(<ReportView report={selfServe} pricesCheckedAt="2026-12-17" />)).toContain('comes from the changes below');
+
+    // $91/month, $64.75 of it from the committed discount: the copy must not claim the visitor can make most of it
+    const mostlyCommitted = calculateReport([{ ...captionBot, model: 'openai/gpt-6.2-sol', taskType: 'code', requestsPerMonth: 50000, prefixShare: 0, deferrableShare: 0.15 }]);
+    expect(bandFor(mostlyCommitted)).toBe('mid');
+    const html = renderToString(<ReportView report={mostlyCommitted} pricesCheckedAt="2026-12-17" />);
+    expect(html).toMatch(/\$64\.75<!-- --> a month of it is Meterline/);
+    expect(html).not.toContain('Most of it');
   });
 
   it('says so honestly when savings are small or the setup is already lean', () => {
@@ -41,6 +49,7 @@ describe('ReportView', () => {
     const leanReport = calculateReport([lean]); // $1,500/month, $300 saved only by the committed discount
     expect(leanReport.currentMonthly).toBeCloseTo(1500, 6);
     expect(bandFor(leanReport)).toBe('low');
+    expect(renderToString(<ReportView report={leanReport} pricesCheckedAt="2026-12-17" />)).toContain('<h1 class="mt-3 font-display text-3xl font-semibold sm:text-5xl">Your setup is already lean</h1>');
     expect(renderToString(<ReportView report={leanReport} pricesCheckedAt="2026-12-17" />)).toContain('Tell me when prices drop for my stack');
   });
 });

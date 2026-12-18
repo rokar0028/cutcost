@@ -33,7 +33,7 @@ type Errors = Record<string, string>;
 const num = (v: unknown) => (typeof v === 'number' ? v : NaN); // JSON turns an empty field (NaN) into null
 
 /** Restore saved lines, keeping what is usable; bad or missing values come back empty so the visitor sees them. */
-function restore(): WorkloadLine[] {
+export function restore(): WorkloadLine[] {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
     if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_LINES) return [EXAMPLE];
@@ -66,7 +66,11 @@ export default function WorkloadForm() {
 
   function save(next: WorkloadLine[]) {
     setLines(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // storage blocked or full: the form still works, it just won't survive a reload
+    }
   }
   function update(i: number, patch: Partial<WorkloadLine>) {
     save(lines.map((l, j) => (j === i ? { ...l, ...patch } : l)));
@@ -86,6 +90,8 @@ export default function WorkloadForm() {
       setErrors(errs);
       setStatus('error');
       setMessage('Please fix the highlighted fields.');
+      const [, i, field] = parsed.error.issues[0].path;
+      document.getElementById(`l${String(i)}-${field === 'routingShare' ? 'routing' : String(field)}`)?.focus();
       return;
     }
     setErrors({});
@@ -97,7 +103,7 @@ export default function WorkloadForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(parsed.data),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({})); // a platform error page is not JSON
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong.');
       router.push(`/r/${data.id}`);
     } catch (err) {
@@ -163,16 +169,20 @@ function LineCard({ line, index, errors, canRemove, onChange, onRemove }: CardPr
 
   return (
     <fieldset className="rounded-2xl border border-ink/10 bg-white p-5 sm:p-6">
-      <div className="mb-4 flex items-center justify-between">
-        <legend className="font-display text-lg font-semibold">Workload {index + 1}</legend>
-        {canRemove && (
-          <button type="button" onClick={onRemove} className="text-sm text-body underline hover:text-ink">
-            Remove
-          </button>
-        )}
-      </div>
+      {/* float keeps the legend inside the card instead of on the border */}
+      <legend className="float-left mb-4 font-display text-lg font-semibold">Workload {index + 1}</legend>
+      {canRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove workload ${index + 1}`}
+          className="float-right text-sm text-body underline hover:text-ink"
+        >
+          Remove
+        </button>
+      )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="clear-both grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Field id={id('model')} label="Current model" error={err('model')}>
           <select
             id={id('model')}

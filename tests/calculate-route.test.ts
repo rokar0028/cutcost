@@ -41,6 +41,14 @@ describe('POST /api/calculate', () => {
     expect(saveReport).not.toHaveBeenCalled();
   });
 
+  it('returns 500 with a plain message when saving fails', async () => {
+    vi.mocked(saveReport).mockRejectedValueOnce(new Error('neon down'));
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+    const res = await post({ lines: [captionBot] });
+    expect(res.status).toBe(500);
+    expect((await res.json()).error).toBe('Could not save the report. Please try again.');
+  });
+
   it('rejects oversized bodies with 413', async () => {
     const res = await post({ lines: [captionBot], pad: 'x'.repeat(60_000) });
     expect(res.status).toBe(413);
