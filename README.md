@@ -6,7 +6,7 @@ CutCost is a free web app that shows teams what they spend on LLM APIs, what the
 
 **Live app:** https://credex-assignment-black.vercel.app
 
-**Demo video:** TODO: add link
+**Demo video:** [90-second walkthrough of the live app](https://github.com/rokar0028/cutcost/blob/main/docs/demo.mp4) (captions, no sound)
 
 **Example report:** https://credex-assignment-black.vercel.app/r/FGIFUs3oy5Kv
 
@@ -54,7 +54,7 @@ Create the tables once by running [`db/schema.sql`](db/schema.sql) in Neon's SQL
 | `RESEND_API_KEY` | Emailing the report link | The link is shown on screen instead |
 
 ```bash
-npm test           # 135 tests, no keys or network needed
+npm test           # 141 tests, no keys or network needed
 npm run lint
 npm run typecheck
 npm run build
@@ -66,7 +66,7 @@ npm run build
 
 1. **AI fills in the form, but never does the maths.** The LLM only turns a description into form fields. Its reply is checked against a schema, and the visitor reviews it before calculating. The cost engine is plain, tested code, so the same input always gives the same answer. The cost: visitors have one extra step.
 
-2. **Savings are applied one after another, not added up.** The order is cheaper model or routing, then batch, then caching, then Meterline's 20%. Each works on what the last one left, and where a provider doesn't say that batch and caching combine, we don't combine them. The cost: our totals look smaller than those of a tool that adds every discount together.
+2. **Savings are applied one after another, not added up.** The order is cheaper model or routing, then batch, then caching, then Meterline's 20%. Each works on what the last one left, and where a provider doesn't say that batch and caching combine, we don't combine them. A cheaper model and routing are alternatives, so the report uses whichever costs less; when that is a full switch, it also shows what keeping your model and routing only the easy requests would cost. The trade-off: our totals look smaller than those of a tool that adds every discount together.
 
 3. **Gemini's free tier for the AI box.** It costs nothing, so no visitor can run up a bill, and there is still a cap of 200 calls a day. The cost: it is sometimes overloaded, and Google may use the text to improve its products. Its terms also rule out users in the EEA, Switzerland and the UK. The app says so on the page, and all of these cases lead to the manual form.
 

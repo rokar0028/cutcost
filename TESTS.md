@@ -1,6 +1,6 @@
 # TESTS.md — CutCost
 
-135 automated tests in 20 files, run with Vitest. They need no API keys, database or network: Neon, Gemini and Resend are replaced with fakes.
+141 automated tests in 20 files, run with Vitest. They need no API keys, database or network: Neon, Gemini and Resend are replaced with fakes.
 
 ## How to run
 
