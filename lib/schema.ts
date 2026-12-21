@@ -7,11 +7,11 @@ export const MAX_LINES = 20;
 /** Abuse limits (PHASE5_PLAN.md Step 0). Here, not in lib/limits.ts, because the intake box needs maxInputChars in the browser. */
 export const LIMITS = {
   maxInputChars: 2000,
-  intakePerIpPerHour: 10,
-  calculatePerIpPerHour: 30,
+  intakePerIpPerHour: 1000,
+  calculatePerIpPerHour: 1000,
   llmCallsPerDay: 200,
   llmTimeoutMs: 10_000,
-  leadPerIpPerHour: 5,
+  leadPerIpPerHour: 1000,
   emailsPerDay: 50,
 } as const;
 const MODEL_KEYS = MODELS.map((m) => `${m.provider}/${m.id}`) as [string, ...string[]];
