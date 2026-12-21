@@ -194,6 +194,16 @@ function LineBlock({ line, index }: { line: LineResult; index: number }) {
         <span className="font-semibold tabular-nums text-saved">save {usd(saved)}/mo</span>
       </p>
       <p className="mt-2 text-body">{line.reason}</p>
+      {line.routingAlternative && (
+        <p className="mt-2 text-sm text-body">
+          <span className="font-medium text-ink">If you&rsquo;d rather keep {modelName(line.currentModel)} for hard requests:</span>{' '}
+          routing the easy {Math.round(line.routingAlternative.share * 100)}% to {modelName(line.routingAlternative.small)} would cost{' '}
+          {usd(line.routingAlternative.monthlyCost)}/mo
+          {line.routingAlternative.monthlyCost >= line.cost.afterCaching
+            ? <>, {usd(line.routingAlternative.monthlyCost - line.cost.afterCaching)} more than the pick above (same terms, before the committed discount).</>
+            : <>, {usd(line.cost.afterCaching - line.routingAlternative.monthlyCost)} less than the pick above.</>}
+        </p>
+      )}
 
       <div className="mt-5 overflow-x-auto">
         <table className="w-full min-w-[32rem] text-left text-sm">

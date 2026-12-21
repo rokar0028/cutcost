@@ -43,6 +43,8 @@ export type LineResult = {
   savings: LeverSavings;
   reason: string;
   options: ModelOption[];
+  /** Keep the current model and send the easy share to its small sibling; only set when the report picked something else. Absent on reports saved before this existed. */
+  routingAlternative?: { small: string; share: number; monthlyCost: number };
 };
 
 export type Report = {

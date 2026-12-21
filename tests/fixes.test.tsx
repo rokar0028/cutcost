@@ -76,3 +76,15 @@ describe('proxy: a missing report answers 404 before the page streams', () => {
     expect((await call()).headers.get('x-middleware-rewrite')).toBeNull();
   });
 });
+
+describe('report page: routing alternative', () => {
+  it('says what keeping the model and routing would cost', () => {
+    const line: WorkloadLine = {
+      id: 'a', model: 'anthropic/claude-opus-5-5', requestsPerMonth: 200_000, inputTokens: 1500, outputTokens: 400,
+      taskType: 'chat', quality: 'good_enough', prefixShare: 0, deferrableShare: 0.5,
+    };
+    const html = flat(renderToString(<ReportView id="abcdefghijkl" report={calculateReport([line])} pricesCheckedAt="2026-12-21" />));
+    expect(html).toMatch(/keep Claude Opus 5\.5 for hard requests/);
+    expect(html).toMatch(/routing the easy 60% to Claude Haiku 5\.5 would cost/);
+  });
+});

@@ -94,3 +94,22 @@ describe('recommendation matches the options table', () => {
     }
   });
 });
+
+describe('routing alternative', () => {
+  const demo: WorkloadLine = { ...base, requestsPerMonth: 200_000, inputTokens: 1500, outputTokens: 400, quality: 'good_enough', deferrableShare: 0.5 };
+
+  test('is shown, and costs more, when a full model switch wins', () => {
+    const r = calculateLine(demo);
+    expect(r.change.kind).toBe('downgrade');
+    expect(r.routingAlternative).toMatchObject({ small: 'anthropic/claude-haiku-5-5', share: 0.6 });
+    expect(r.routingAlternative!.monthlyCost).toBeGreaterThan(r.cost.afterCaching);
+  });
+
+  test('is left out when routing is the pick, and when the need is frontier', () => {
+    expect(calculateLine({ ...demo, quality: 'frontier' }).routingAlternative).toBeUndefined();
+    for (const line of [{ ...demo, taskType: 'code' as const }, { ...demo, model: 'openai/gpt-6.2-sol' }]) {
+      const r = calculateLine(line);
+      if (r.change.kind === 'routing') expect(r.routingAlternative).toBeUndefined();
+    }
+  });
+});

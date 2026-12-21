@@ -154,6 +154,17 @@ function reasonFor(line: WorkloadLine, current: ModelPrice, change: ModelChange)
   return `${current.name} is already the cheapest model that meets your ${need} need for ${task}.`;
 }
 
+/** Keep the current model for the hard requests and send the easy share to its provider's small model. */
+function routingPlan(line: WorkloadLine, current: ModelPrice): { small: ModelPrice; share: number; steps: Steps } | null {
+  const N = line.requestsPerMonth;
+  const currentTier = tierOf(line.taskType, keyOf(current));
+  const meetsNeed = currentTier !== null && RANK[currentTier] >= RANK[line.quality];
+  const small = MODELS.find((m) => m.provider === current.provider && m.tier === 'small');
+  const share = line.routingShare ?? ROUTING_DEFAULTS[line.taskType];
+  if (!small || !meetsNeed || share <= 0 || !fits(small, line) || listCost(small, N, line) >= listCost(current, N, line)) return null;
+  return { small, share, steps: pipeline([{ model: current, n: (1 - share) * N }, { model: small, n: share * N }], line) };
+}
+
 function optionsFor(line: WorkloadLine, current: ModelPrice): ModelOption[] {
   const currentKey = keyOf(current);
   const currentTier = tierOf(line.taskType, currentKey);
@@ -187,6 +198,7 @@ export function calculateLine(line: WorkloadLine): LineResult {
 
   let change: ModelChange = { kind: 'none' };
   let best = pipeline([{ model: current, n: N }], line);
+  let alt: LineResult['routingAlternative'];
 
   if (line.quality !== 'frontier') {
     // Downgrade: the model that meets the quality need and costs least after batch and caching, so the pick matches the options table.
@@ -201,15 +213,12 @@ export function calculateLine(line: WorkloadLine): LineResult {
     }
     // Routing: the easy share goes to the same provider's small model; never combined with a downgrade.
     // Only from a model that meets the need: one already below it must not be sent lower still.
-    const currentTier = tierOf(line.taskType, keyOf(current));
-    const meetsNeed = currentTier !== null && RANK[currentTier] >= RANK[line.quality];
-    const small = MODELS.find((m) => m.provider === current.provider && m.tier === 'small');
-    const share = line.routingShare ?? ROUTING_DEFAULTS[line.taskType];
-    if (small && meetsNeed && share > 0 && fits(small, line) && listCost(small, N, line) < current0) {
-      const steps = pipeline([{ model: current, n: (1 - share) * N }, { model: small, n: share * N }], line);
-      if (steps.afterCaching < best.afterCaching) {
-        best = steps;
-        change = { kind: 'routing', small: keyOf(small), share };
+    const plan = routingPlan(line, current);
+    if (plan) {
+      alt = { small: keyOf(plan.small), share: plan.share, monthlyCost: plan.steps.afterCaching };
+      if (plan.steps.afterCaching < best.afterCaching) {
+        best = plan.steps;
+        change = { kind: 'routing', small: keyOf(plan.small), share: plan.share };
       }
     }
   }
@@ -230,6 +239,7 @@ export function calculateLine(line: WorkloadLine): LineResult {
     },
     reason: reasonFor(line, current, change),
     options: optionsFor(line, current),
+    ...(change.kind !== 'routing' && alt ? { routingAlternative: alt } : {}),
   };
 }
 
