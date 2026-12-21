@@ -1,6 +1,6 @@
 # PHASE 6 PLAN — Leads, sharing and quality (Sun 20 Dec 2026)
 
-**Status 21 Dec:** all 14 decisions made (Step 0). Steps 2–5 built and tested on localhost: 83 tests pass, lint, typecheck and build green. Skipped as optional: honeypot, custom OG font. **Open:** Vercel env vars, push, live checks (Steps 1 and 5), Lighthouse, conversations, UNIT_ECONOMICS, METRICS, BUILD_LOG.
+**Status 21 Dec:** all 14 decisions made (Step 0). Steps 2–5 built and tested on localhost: 83 tests pass, lint, typecheck and build green. Skipped as optional: honeypot, custom OG font. Live since 21 Dec and checked there: lead saved and emailed (Resend test inbox), AI intake fills two lines from the brief's example, crawler gets the preview tags and image, CI green. Lighthouse 13.8 mobile via PageSpeed Insights, 21 Dec: `/` and `/r/[id]` both 100 Performance, 100 Accessibility, 100 Best Practices. **Open:** conversations, UNIT_ECONOMICS, METRICS, BUILD_LOG.
 
 Source: PLAN.md Phase 6 + Definition of done; the brief PDF ("How it works" 4–5, "5. Lead capture, storage, and abuse protection", "6. Shareable result URL", "Constraints", CUSTOMER_CONVERSATIONS.md, UNIT_ECONOMICS.md, METRICS.md, "Git history requirements"); ARCHITECTURE.md sections 2–5; RFC.md; LANDING_COPY.md FAQ; PHASE5_PLAN.md; `db/schema.sql`, `lib/db.ts`, `lib/limits.ts`, `lib/schema.ts`, `app/r/[id]/page.tsx`, `app/r/[id]/report-view.tsx`, `app/layout.tsx`, `app/api/calculate/route.ts`, `.env.example`, `package.json`. Next 16 docs: `file-conventions/metadata/opengraph-image.md`, `functions/image-response.md`, `functions/generate-metadata.md`, `file-conventions/not-found.md`, `file-conventions/loading.md` (status codes), `getting-started/metadata-and-og-images.md`. Web pages checked 19 Dec: resend.com/pricing, Resend send-email API reference, Resend test-address page.
 
@@ -201,5 +201,4 @@ Before each: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 ## Open
 
-- Step 1 VERIFYs: `x-forwarded-for` spoofing, `x-vercel-ip-country`.
-- Step 5: repeat the crawler and share image checks on the live URL.
+- Settled 21 Dec: two requests with different fake `x-forwarded-for` values counted under one key on the live URL, so it can't be spoofed. Still unconfirmed: `x-vercel-ip-country` (region check lets people through if it's missing).

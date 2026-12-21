@@ -121,7 +121,7 @@ Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Lear
 - [x] Resend email with the report link.
 - [x] Public `/r/[id]`: email and company stripped; dynamic OG image with savings figure; Twitter/X card tags; CTA back to Home.
 - [x] 404 page for unknown report IDs.
-- [ ] Lighthouse mobile on the live URL: Performance ≥85, Accessibility ≥90, Best Practices ≥90; fix what fails.
+- [x] Lighthouse mobile on the live URL: Performance ≥85, Accessibility ≥90, Best Practices ≥90; fix what fails.
 - [ ] Hold customer conversation 3; write CUSTOMER_CONVERSATIONS.md (3 × 150–300 words).
 - [ ] Draft UNIT_ECONOMICS.md and METRICS.md.
 - [ ] BUILD_LOG.md entry.
@@ -157,19 +157,19 @@ Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Lear
 ## Definition of done
 
 - [ ] Public GitHub repo URL
-- [ ] Live deployed URL reachable
+- [x] Live deployed URL reachable
 - [ ] MVP 1: workload input, 6+ providers × 3 tiers, multi-line, persists on reload
-- [ ] MVP 2: plain-English intake, schema-validated, review with inferred fields, fallback
+- [x] MVP 2: plain-English intake, schema-validated, review with inferred fields, fallback
 - [ ] MVP 3: cost engine, all levers, no double-counting, order shown
 - [ ] MVP 4: results page with headline numbers, breakdown, top-3, chart, bands
-- [ ] MVP 5: lead capture in Neon, Resend email, rate limit, max input, daily cap
-- [ ] MVP 6: `/r/[id]` stripped of email/company, OG image, Twitter/X tags
+- [x] MVP 5: lead capture in Neon, Resend email, rate limit, max input, daily cap
+- [x] MVP 6: `/r/[id]` stripped of email/company, OG image, Twitter/X tags
 - [ ] README.md (summary, 3+ screenshots, demo video link, quick start, 5 Decisions, deployed link)
 - [ ] ARCHITECTURE.md
 - [ ] BUILD_LOG.md (one dated entry per day, all 6 days)
 - [ ] RETRO.md (5 × 150–400 words)
 - [ ] TESTS.md (8+ tests: 5+ engine incl. no-double-count, 2+ LLM validation)
-- [ ] `.github/workflows/ci.yml` green on latest commit
+- [x] `.github/workflows/ci.yml` green on latest commit
 - [ ] PRICING_SOURCES.md
 - [ ] MODEL_TIERS.md
 - [ ] PROMPTS.md
@@ -178,8 +178,8 @@ Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Lear
 - [ ] CUSTOMER_CONVERSATIONS.md (3 real × 150–300 words)
 - [ ] LANDING_COPY.md
 - [ ] METRICS.md (200–500 words)
-- [ ] Lighthouse mobile: Perf ≥85, A11y ≥90, Best Practices ≥90
-- [ ] Commits on 5+ distinct days
+- [x] Lighthouse mobile: Perf ≥85, A11y ≥90, Best Practices ≥90
+- [x] Commits on 5+ distinct days
 - [ ] Google Form submitted
 
 ## Cut list (drop in this order if behind)
