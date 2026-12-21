@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { LeverSavings, LineResult, Quality, Report } from '../../../lib/engine-types';
 import { COMMITTED_DISCOUNT, modelName } from '../../../lib/pricing';
+import LeadForm from './lead-form';
 
 export type Band = 'high' | 'mid' | 'low';
 
@@ -31,7 +32,7 @@ function changeText(l: LineResult): string {
   return `Keep ${modelName(l.currentModel)}`;
 }
 
-export default function ReportView({ report, pricesCheckedAt }: { report: Report; pricesCheckedAt: string }) {
+export default function ReportView({ id, report, pricesCheckedAt }: { id: string; report: Report; pricesCheckedAt: string }) {
   const monthly = report.currentMonthly - report.optimisedMonthly;
   const band = bandFor(report);
   const maxLever = Math.max(...LEVERS.map(([k]) => report.byLever[k]), 1e-9);
@@ -51,7 +52,7 @@ export default function ReportView({ report, pricesCheckedAt }: { report: Report
         </dl>
       </header>
 
-      <BandMessage band={band} monthly={monthly} committed={report.byLever.committed} />
+      <BandMessage id={id} band={band} monthly={monthly} committed={report.byLever.committed} />
 
       <section aria-labelledby="levers">
         <h2 id="levers" className="font-display text-2xl font-semibold">Where the savings come from</h2>
@@ -107,7 +108,7 @@ function Stat({ label, value, unit, tone, dark }: { label: string; value: string
   );
 }
 
-function BandMessage({ band, monthly, committed }: { band: Band; monthly: number; committed: number }) {
+function BandMessage({ id, band, monthly, committed }: { id: string; band: Band; monthly: number; committed: number }) {
   const selfServe = monthly - committed;
   if (band === 'high') {
     return (
@@ -116,9 +117,9 @@ function BandMessage({ band, monthly, committed }: { band: Band; monthly: number
         <h2 className="mt-3 font-display text-2xl font-semibold sm:text-3xl">Capture more of this with Meterline</h2>
         <p className="mt-3 max-w-2xl text-paper/80">
           Meterline sells committed-use LLM capacity and runs a routing gateway, so the switches below don&rsquo;t mean
-          rebuilding your stack. Leave your email to get this report and a call to talk it through.
+          rebuilding your stack. Leave your email to get this report and, if you like, a call to talk it through.
         </p>
-        <SaveCta dark />
+        <LeadForm reportId={id} kind="report" label="Email me this report" offerCall dark />
       </section>
     );
   }
@@ -130,9 +131,9 @@ function BandMessage({ band, monthly, committed }: { band: Band; monthly: number
           {monthly > 0
             ? <>We found {usd(monthly)} a month, almost all of it from the committed discount or too small to chase.</>
             : <>We found nothing to cut: you&rsquo;re already on the cheapest model that fits, with no volume to discount.</>}{' '}
-          Prices drop often, so we can tell you when one changes your numbers.
+          Prices drop often. Price-drop alerts aren&rsquo;t live yet, but leave your email and we&rsquo;ll note that you want them.
         </p>
-        <ComingSoonForm label="Tell me when prices drop for my stack" />
+        <LeadForm reportId={id} kind="price_alert" label="Tell me when prices drop for my stack" />
       </section>
     );
   }
@@ -152,36 +153,8 @@ function BandMessage({ band, monthly, committed }: { band: Band; monthly: number
           </>
         )}
       </p>
-      <SaveCta />
+      <LeadForm reportId={id} kind="report" label="Email me this report" />
     </section>
-  );
-}
-
-function SaveCta({ dark }: { dark?: boolean }) {
-  return <ComingSoonForm label="Email me this report" dark={dark} />;
-}
-
-// shortcut: email capture is wired to the lead route in Phase 6 (rate limit + Resend); disabled until then.
-function ComingSoonForm({ label, dark }: { label: string; dark?: boolean }) {
-  return (
-    <form className="mt-5 flex flex-wrap items-center gap-3" aria-describedby="soon">
-      <label className="sr-only" htmlFor="save-email">Email</label>
-      <input
-        id="save-email"
-        type="email"
-        disabled
-        placeholder="you@company.com"
-        className={`w-64 rounded-lg border px-3 py-2.5 ${dark ? 'border-paper/30 bg-ink text-paper placeholder:text-paper/50' : 'border-ink/20 bg-paper'}`}
-      />
-      <button
-        type="submit"
-        disabled
-        className={`rounded-full px-5 py-2.5 font-semibold opacity-60 ${dark ? 'bg-accent text-ink' : 'bg-ink text-paper'}`}
-      >
-        {label}
-      </button>
-      <span id="soon" className={`text-sm ${dark ? 'text-paper/70' : 'text-body'}`}>Coming soon</span>
-    </form>
   );
 }
 

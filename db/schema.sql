@@ -14,3 +14,20 @@ create table if not exists rate_counters (
   count        integer not null default 0,
   primary key (key, window_start)
 );
+
+-- Leads (Phase 6). The only table with personal data; the public report page never reads it.
+-- Kept 12 months or until the person asks for deletion (deleted by hand for now).
+create table if not exists leads (
+  id          text primary key,             -- random; also the Resend idempotency key
+  report_id   text not null references reports(id),
+  created_at  timestamptz not null default now(),
+  kind        text not null,                -- 'report' | 'price_alert'
+  email       text not null,
+  company     text,
+  role        text,                         -- founder | engineer | eng_lead | other
+  role_other  text,                         -- typed text, only when role = 'other'
+  spend_band  text,                         -- lt_1k | 1k_10k | 10k_50k | gt_50k | not_sure
+  spend_usd   integer,                      -- only when an exact amount was typed
+  wants_call  boolean not null default false,
+  emailed     boolean not null default false
+);

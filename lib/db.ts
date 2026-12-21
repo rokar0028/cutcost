@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 import type { Report, WorkloadLine } from './engine-types';
 import { MODELS } from './pricing';
+import type { Lead } from './schema';
 
 export type StoredReport = { input: WorkloadLine[]; result: Report; pricesCheckedAt: string };
 
@@ -25,4 +26,17 @@ export async function getReport(id: string): Promise<StoredReport | null> {
   if (rows.length === 0) return null;
   const r = rows[0];
   return { input: r.input, result: r.result, pricesCheckedAt: r.checked };
+}
+
+/** Leads hold personal data: write-only from the app, and no page reads them. */
+export async function saveLead(l: Lead): Promise<string> {
+  const id = randomBytes(9).toString('base64url');
+  await sql()`insert into leads (id, report_id, kind, email, company, role, role_other, spend_band, spend_usd, wants_call)
+    values (${id}, ${l.reportId}, ${l.kind}, ${l.email}, ${l.company || null}, ${l.role ?? null}, ${l.roleOther || null},
+      ${l.spendBand ?? null}, ${l.spendUsd ?? null}, ${l.wantsCall})`;
+  return id;
+}
+
+export async function markEmailed(leadId: string): Promise<void> {
+  await sql()`update leads set emailed = true where id = ${leadId}`;
 }

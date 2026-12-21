@@ -17,5 +17,5 @@ async function StoredReport({ params }: { params: PageProps<'/r/[id]'>['params']
   const { id } = await params;
   const stored = await getReport(id);
   if (!stored) notFound();
-  return <ReportView report={stored.result} pricesCheckedAt={stored.pricesCheckedAt} />;
+  return <ReportView id={id} report={stored.result} pricesCheckedAt={stored.pricesCheckedAt} />;
 }
