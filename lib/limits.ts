@@ -26,6 +26,11 @@ export async function hit(key: string, unit: 'hour' | 'day', limit: number): Pro
   return Number(rows[0].count) <= limit;
 }
 
+/** Gives one count back, for work that was counted but did not happen (e.g. an email that failed to send). */
+export async function release(key: string, unit: 'hour' | 'day'): Promise<void> {
+  await sql()`update rate_counters set count = greatest(count - 1, 0) where key = ${key} and window_start = ${windowStart(unit).toISOString()}`;
+}
+
 /** Drops counters older than two days; called once per LLM call, so no cron is needed. */
 export async function pruneCounters(): Promise<void> {
   await sql()`delete from rate_counters where window_start < now() - interval '2 days'`;

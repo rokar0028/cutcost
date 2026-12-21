@@ -60,6 +60,8 @@ export const LeadSchema = z
     spendBand: z.enum(keys(SPEND_BANDS)).optional(),
     spendUsd: z.number().int('Enter a whole number').min(0).max(1e9, 'At most 1 billion').optional(),
     wantsCall: z.boolean().default(false),
+    // Not verification (we can't send mail to strangers yet), but a recorded statement that the address is theirs.
+    ownEmail: z.literal(true, 'Please confirm this is your own email address'),
   })
   .transform((l) => ({
     ...l,

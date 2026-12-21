@@ -2,14 +2,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../lib/db', () => ({
   getReport: vi.fn(async () => ({})), saveLead: vi.fn(async () => 'lead12345678'), markEmailed: vi.fn(async () => {}),
+  purgeExpired: vi.fn(async () => {}),
 }));
-vi.mock('../lib/limits', async (orig) => ({ ...(await orig<typeof import('../lib/limits')>()), hit: vi.fn() }));
+vi.mock('../lib/limits', async (orig) => ({ ...(await orig<typeof import('../lib/limits')>()), hit: vi.fn(), release: vi.fn(async () => {}) }));
 
 import { POST } from '../app/api/lead/route';
-import { getReport, markEmailed, saveLead } from '../lib/db';
-import { hit } from '../lib/limits';
+import { getReport, markEmailed, purgeExpired, saveLead } from '../lib/db';
+import { hit, release } from '../lib/limits';
 
-const lead = { reportId: 'abcdefghijkl', kind: 'report', email: ' Ana@Example.com ' };
+const lead = { reportId: 'abcdefghijkl', kind: 'report', email: ' Ana@Example.com ', ownEmail: true };
 const post = (body: unknown) =>
   POST(new Request('http://localhost/api/lead', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }));
 const resend = vi.fn();
@@ -65,6 +66,19 @@ describe('POST /api/lead', () => {
     expect(saveLead).toHaveBeenCalledTimes(2);
     expect(resend).toHaveBeenCalledTimes(1);
     expect(markEmailed).not.toHaveBeenCalled();
+  });
+
+  it('gives the daily email slot back when the send fails, and purges expired data on save', async () => {
+    resend.mockResolvedValueOnce(new Response('{}', { status: 403 }));
+    await post(lead);
+    expect(release).toHaveBeenCalledWith('email:day', 'day');
+    expect(purgeExpired).toHaveBeenCalled();
+  });
+
+  it('rejects a lead that did not confirm the address is their own', async () => {
+    const res = await post({ ...lead, ownEmail: false });
+    expect(res.status).toBe(400);
+    expect(saveLead).not.toHaveBeenCalled();
   });
 
   it('sends no email for a price-drop signup', async () => {

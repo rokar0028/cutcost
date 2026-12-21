@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LeadSchema } from '../lib/schema';
 
-const lead = { reportId: 'abcdefghijkl', kind: 'report', email: 'a@b.co' };
+const lead = { reportId: 'abcdefghijkl', kind: 'report', email: 'a@b.co', ownEmail: true };
 
 describe('LeadSchema', () => {
   it('needs only an email, a kind and a report', () => {

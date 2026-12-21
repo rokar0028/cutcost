@@ -39,6 +39,7 @@ export default function LeadForm({ reportId, kind, label, offerCall, dark }: Pro
           spendBand: spend === 'exact' ? undefined : value('spend'),
           spendUsd: amount === undefined ? undefined : Number(amount),
           wantsCall: f.get('wantsCall') === 'on',
+          ownEmail: f.get('ownEmail') === 'on',
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -121,6 +122,10 @@ export default function LeadForm({ reportId, kind, label, offerCall, dark }: Pro
           I&rsquo;d like a call with Meterline
         </label>
       )}
+      <label className="flex items-start gap-2 text-sm sm:col-span-2">
+        <input name="ownEmail" type="checkbox" required className="mt-0.5 size-5 shrink-0 accent-accent" />
+        This is my own email address.
+      </label>
       <div className="sm:col-span-2">
         <button
           type="submit"
@@ -132,7 +137,7 @@ export default function LeadForm({ reportId, kind, label, offerCall, dark }: Pro
         <p role="status" className="mt-2 text-sm font-medium">{message}</p>
         <p className={`mt-1 text-xs ${muted}`}>
           {kind === 'report'
-            ? 'We’ll email you this report link. Meterline may contact you about these savings.'
+            ? 'We’ll try to email you this report link; if it can’t be sent, the link is shown here. Meterline may contact you about these savings.'
             : 'We save your email only for price updates.'}{' '}
           Kept for up to 12 months. To delete your details, write to{' '}
           <a href={`mailto:${CONTACT}`} className="underline">{CONTACT}</a>.

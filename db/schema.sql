@@ -16,7 +16,7 @@ create table if not exists rate_counters (
 );
 
 -- Leads (Phase 6). The only table with personal data; the public report page never reads it.
--- Kept 12 months or until the person asks for deletion (deleted by hand for now).
+-- Kept 12 months (purgeExpired() in lib/db.ts runs on lead saves and ~2% of reports) or until the person asks for deletion.
 create table if not exists leads (
   id          text primary key,             -- random; also the Resend idempotency key
   report_id   text not null references reports(id),

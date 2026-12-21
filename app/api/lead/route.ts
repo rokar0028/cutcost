@@ -1,6 +1,6 @@
-import { getReport, markEmailed, saveLead } from '../../../lib/db';
+import { getReport, markEmailed, purgeExpired, saveLead } from '../../../lib/db';
 import { sendReportEmail } from '../../../lib/email';
-import { hit, ipKey, LIMITS } from '../../../lib/limits';
+import { hit, ipKey, LIMITS, release } from '../../../lib/limits';
 import { LeadSchema, type Lead } from '../../../lib/schema';
 import { SITE_URL } from '../../../lib/site';
 
@@ -37,6 +37,7 @@ export async function POST(request: Request) {
   try {
     if (!(await getReport(lead.reportId))) return fail(404, 'We can’t find that report.');
     id = await saveLead(lead);
+    await purgeExpired().catch((err) => log('purge failed', err)); // enforces the 12-month promise; leads are rare, so one query is cheap
   } catch (err) {
     log('saveLead failed', err);
     return fail(500, 'We couldn’t save that. Please try again.');
@@ -53,6 +54,7 @@ async function email(lead: Lead, url: string, id: string): Promise<boolean> {
     if (!(await hit('email:day', 'day', LIMITS.emailsPerDay))) return false;
     await sendReportEmail(lead.email, url, lead.wantsCall, id);
   } catch (err) {
+    await release('email:day', 'day').catch(() => {}); // a failed send must not use up a visitor's slot
     console.error('report email not sent', err instanceof Error ? err.message : 'unknown error');
     return false;
   }

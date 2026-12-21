@@ -43,6 +43,13 @@ export async function saveLead(l: Lead): Promise<string> {
   return id;
 }
 
+/** Deletes what the page promises to forget: leads after 12 months, and reports after 12 months unless a newer lead still points at one. */
+export async function purgeExpired(): Promise<void> {
+  await sql()`delete from leads where created_at < now() - interval '12 months'`;
+  await sql()`delete from reports r where r.created_at < now() - interval '12 months'
+    and not exists (select 1 from leads l where l.report_id = r.id)`;
+}
+
 export async function markEmailed(leadId: string): Promise<void> {
   await sql()`update leads set emailed = true where id = ${leadId}`;
 }
