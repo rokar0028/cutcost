@@ -1,6 +1,6 @@
 # PHASE 6 PLAN — Leads, sharing and quality (Sun 20 Dec 2026)
 
-**Status 19 Dec:** plan only, nothing built. DECIDE items are open.
+**Status 21 Dec:** all 14 decisions made (Step 0). Nothing built yet. All steps now run today, deadline day.
 
 Source: PLAN.md Phase 6 + Definition of done; the brief PDF ("How it works" 4–5, "5. Lead capture, storage, and abuse protection", "6. Shareable result URL", "Constraints", CUSTOMER_CONVERSATIONS.md, UNIT_ECONOMICS.md, METRICS.md, "Git history requirements"); ARCHITECTURE.md sections 2–5; RFC.md; LANDING_COPY.md FAQ; PHASE5_PLAN.md; `db/schema.sql`, `lib/db.ts`, `lib/limits.ts`, `lib/schema.ts`, `app/r/[id]/page.tsx`, `app/r/[id]/report-view.tsx`, `app/layout.tsx`, `app/api/calculate/route.ts`, `.env.example`, `package.json`. Next 16 docs: `file-conventions/metadata/opengraph-image.md`, `functions/image-response.md`, `functions/generate-metadata.md`, `file-conventions/not-found.md`, `file-conventions/loading.md` (status codes), `getting-started/metadata-and-og-images.md`. Web pages checked 19 Dec: resend.com/pricing, Resend send-email API reference, Resend test-address page.
 
@@ -35,7 +35,7 @@ All commands are PowerShell, run from `C:\Users\Admin\Desktop\credex-assignment`
 - **Git days so far: 3** (16, 17, 18 Dec; `git log --pretty=format:"%ad" --date=short | sort -u`). Committing today (19), 20 and 21 makes 6. **A day with no commit now costs the 5-day rule.** Commit this plan today.
 - **Resend free plan** (resend.com/pricing): "limited to 100 emails per day", 3,000 a month, 3 custom domains. This answers the ARCHITECTURE.md section 5 TODO.
 - **Resend API** (send-email reference): `POST https://api.resend.com/emails`, header `Authorization: Bearer <key>`, required `from`, `to`, `subject`; `html`/`text` optional. Header `Idempotency-Key` (unique per request, expires after 24 h, ≤256 chars). Plain `fetch` is enough, so **no Resend SDK dependency**.
-- **VERIFY (Step 1):** whether the shared sender `onboarding@resend.dev` can mail anyone or only the account owner. The pages I read don't say. If owner-only, a reviewer entering their email gets nothing unless a domain is verified. See Step 0 DECIDE 2.
+- **VERIFY (Step 1):** whether the shared sender `onboarding@resend.dev` can mail anyone or only the account owner. The pages I read don't say. If owner-only, a reviewer entering their email gets nothing unless a domain is verified. See Step 0 decision 2.
 - `RESEND_API_KEY` is already in `.env.local` (36 chars, value not printed) and in `.env.example`.
 - **OG image:** `app/r/[id]/opengraph-image.tsx` default-exports a function that gets `params` and returns `ImageResponse` from `next/og` (built in, no dependency). Exports `alt`, `size`, `contentType`. Limits: flexbox only (no grid), 500 KB bundle, fonts must be `ttf`/`otf`/`woff` (the `next/font` setup in `layout.tsx` can't be reused). "Cached by default unless it uses a Request-time API." Reports never change, so caching per ID is right, and it also answers ARCHITECTURE scaling item 5.
 - **Twitter/X tags:** `generateMetadata` with `twitter: { card: 'summary_large_image' }`. An `opengraph-image` file gives `og:image`; `twitter-image` is a separate file convention. **VERIFY (Step 4):** whether `twitter:image` is filled from `opengraph-image` alone; if not, re-export the same function as `twitter-image.tsx` (one line).
@@ -56,32 +56,32 @@ All commands are PowerShell, run from `C:\Users\Admin\Desktop\credex-assignment`
 
 ---
 
-## Step 0 — Decisions (before code)
+## Step 0 — Decisions (DECIDED 21 Dec)
 
-| # | DECIDE | Options | Recommended |
+| # | Decision | Decided | Why |
 |---|---|---|---|
-| 1 | Spend bands | (a) `<$1k`, `$1k–10k`, `$10k–50k`, `>$50k`, "Not sure" · (b) 3 bands · (c) free number | **(a)**: lines up with the $1,000/mo Meterline threshold the report already uses; "Not sure" avoids guesses. |
-| 2 | Resend sender | (a) `onboarding@resend.dev`, accept it may only reach your own inbox · (b) verify a domain you own (DNS records, ~30 min + propagation) · (c) switch to Postmark/SES | **(b) if you have a domain, else (a)** and state the limit in README; the on-screen link still works for everyone. Settle after the Step 1 VERIFY. |
-| 3 | Lead limit per IP | 3 / **5** / 10 per hour | **5**: a person saves 1–2 reports; a spammer is stopped fast. |
-| 4 | Daily email cap (global) | none / **90 per day** / 50 | **90**: stays under Resend's 100/day so the account isn't blocked; after the cap the lead is saved and the link shown, no email. *(suggestion)* Prevents the form being used to mail strangers in bulk. |
-| 5 | Limiter failure on lead route | fail open / **fail closed** | **Fail closed** (503, "try again"): the route stores personal data and sends mail, same reasoning as intake. |
-| 6 | "Offered a call" for high band | (a) checkbox "I'd like a call" saved on the lead + line in the email · (b) link to a booking page · (c) email copy only | **(a)**: Meterline is fictional, so there's no real calendar; the flag is what sales would act on. |
-| 7 | Price-drop signup (low band) | (a) same lead route with `kind: 'price_alert'` · (b) separate table | **(a)**: one route, one limit, one table. |
-| 8 | Role field | (a) free text ≤60 chars · (b) select: Founder / Engineer / Eng lead / Other | **(b)**: no free text to sanitise, cleaner data for METRICS. |
-| 9 | Consent line under the form | (a) "We'll email you this link. Meterline may contact you about these savings." + "Delete my data" contact · (b) checkbox consent | **(a)**: email is the only use; a separate checkbox only for the call (DECIDE 6). |
-| 10 | Lead retention | 90 days / **12 months** / until deleted on request | **12 months, delete on request**; state it in the FAQ. *(suggestion)* No cron: note it as a known gap. |
-| 11 | OG font | (a) `ImageResponse` default font · (b) bundle Space Grotesk TTF (OFL) | **(b)** if the file stays well under 500 KB: the image "people screenshot and share" should match the page. Else (a). |
-| 12 | `metadataBase` | (a) hardcode the live URL · (b) from `VERCEL_PROJECT_PRODUCTION_URL` with localhost fallback | **(b)**: previews and local get correct URLs. |
-| 13 | Unknown report ID | (a) keep streamed 404 (status 200 + noindex) · (b) move `getReport` out of `<Suspense>` so `notFound()` runs before streaming → real 404 | **(b)** if Step 5 shows it's small; else (a) and document. |
-| 14 | Commits | one `feat:` commit (PLAN.md) · **three**: lead+email, share+OG+404, docs | **Three**, matching Phase 5; spreads work across the day. |
+| 1 | Spend | Select: `<$1k`, `$1k–10k`, `$10k–50k`, `>$50k`, Not sure, **or "Enter exact amount"** (number box). Optional. The server derives the band from an exact amount and saves both. | My call: people should be able to pick or type. |
+| 2 | Resend sender | `onboarding@resend.dev`; no domain owned | If it only reaches the account owner, say so in README; the link always shows on screen. |
+| 3 | Lead limit | 5 per IP per hour | Room for retries, stops scripts. |
+| 4 | Site-wide email cap | **50 per day** (UTC) | My call: safer than the recommended 90. After the cap the lead is saved and the link shown. |
+| 5 | Limiter failure | Fail closed (503), nothing saved | The route stores personal data and sends mail. |
+| 6 | Offer of a call | "I'd like a call" checkbox, high band only | Honest for a fictional company; gives a metric. |
+| 7 | Price-drop signup | Same route and table, `kind: 'price_alert'` | One set of limits covers both. The form promises no alert we haven't built. |
+| 8 | Role | Select: Founder, Engineer, Engineering lead, Other; **Other opens a text box** (≤60 chars, saved separately). Optional. | My call: both. |
+| 9 | Consent | One line under the form, no checkbox, with my own email as the delete contact. Price-drop form says only that the email is saved for price updates. | One less step. |
+| 10 | Retention | 12 months, or sooner on request; deleted by hand (known gap) | Stated in the FAQ. |
+| 11 | OG font | Space Grotesk TTF if small, else default | Matches the page. |
+| 12 | `metadataBase` | `VERCEL_PROJECT_PRODUCTION_URL`, localhost fallback | Correct URLs everywhere. |
+| 13 | Unknown report ID | Real 404 if small, else 200 + noindex, documented | |
+| 14 | Commits | Three, 21 Dec | |
 
 ## Step 1 — Leftovers and smoke tests (≈40 min)
 
 Blocks the live checks later. Needs you for the dashboard and the push.
-1. Vercel → Project → Settings → Environment Variables: add `GEMINI_API_KEY`, `IP_HASH_SECRET` (new random value, not the local one *(suggestion)*), `RESEND_API_KEY`, and `RESEND_FROM` if DECIDE 2 = (b). Production + Preview.
+1. Vercel → Project → Settings → Environment Variables: add `GEMINI_API_KEY`, `IP_HASH_SECRET` (new random value, not the local one *(suggestion)*), `RESEND_API_KEY`. Production + Preview.
 2. Push `main` (I'll ask before pushing). Wait for the deploy.
 3. Live check of Phase 5 VERIFYs: send `x-forwarded-for: 1.2.3.4` to `/api/calculate` twice from one machine and confirm both count against the **real** IP (read the `rate_counters` key in Neon: it must not match the HMAC of 1.2.3.4). Log whether `x-vercel-ip-country` is present (one temporary log of the header's presence, not its value; remove after).
-4. Resend smoke test (local script, scratchpad, not committed): send one email from the chosen sender to (a) your own address, (b) a second address you own. **Settles DECIDE 2.**
+4. Resend smoke test (local script, scratchpad, not committed): send one email from the chosen sender to (a) your own address, (b) a second address you own. Tells us what README must say about the email.
 
 **Done when:** env vars set, live deploy green, both VERIFYs written into PHASE5_PLAN.md status, Resend result known.
 
@@ -97,13 +97,15 @@ Blocks the live checks later. Needs you for the dashboard and the push.
     email       text not null,
     company     text,
     role        text,
+    role_other  text,                                   -- only when role = other
     spend_band  text,
+    spend_usd   integer,                                -- only when an exact amount was typed
     wants_call  boolean not null default false,
     emailed     boolean not null default false
   );
   ```
   Run once on Neon project `cutcost` (I'll show the SQL before running).
-- `lib/schema.ts`: `LeadSchema` (zod): `reportId` (12-char base64url, same regex as `getReport`), `kind` enum, `email` (`z.email()`, max 254, trimmed, lower-cased), `company` optional max 100, `role` enum (DECIDE 8), `spendBand` enum (DECIDE 1), `wantsCall` boolean default false, `website` honeypot must be empty *(suggestion)*. Add `leadPerIpPerHour`, `emailsPerDay` to `LIMITS`.
+- `lib/schema.ts`: `LeadSchema` (zod): `reportId` (12-char base64url, same regex as `getReport`), `kind` enum, `email` (`z.email()`, max 254, trimmed, lower-cased), `company` optional max 100, `role` enum + optional `roleOther` max 60, `spendBand` enum or `spendUsd` positive integer with an upper bound, `wantsCall` boolean default false, `website` honeypot must be empty *(suggestion)*. Add `leadPerIpPerHour`, `emailsPerDay` to `LIMITS`.
 - `lib/db.ts`: `saveLead(lead): Promise<string>` and `markEmailed(id)`. Nothing that reads leads is exported for pages.
 
 **Test:** `tests/lead-schema.test.ts`: valid lead passes; bad email, long company, unknown band, filled honeypot, malformed reportId all fail.
@@ -113,10 +115,10 @@ Blocks the live checks later. Needs you for the dashboard and the push.
 
 `app/api/lead/route.ts`, `POST`, order:
 1. Parse JSON → `LeadSchema` → 400 `bad_request` / `invalid`.
-2. Per-IP limit `hit('lead:'+ipKey, 'hour', 5)` → 429; limiter error → 503 (DECIDE 5). Missing `IP_HASH_SECRET` → 503.
+2. Per-IP limit `hit('lead:'+ipKey, 'hour', 5)` → 429; limiter error → 503 (decision 5). Missing `IP_HASH_SECRET` → 503.
 3. `getReport(reportId)` → 404 if unknown (no leads for made-up IDs).
 4. `saveLead` → id.
-5. If `RESEND_API_KEY` set and daily cap `hit('email:day', 'day', 90)` passes: `fetch('https://api.resend.com/emails')` with `Idempotency-Key: lead-<id>`, `AbortSignal.timeout(10_000)`, fixed subject and body (report link + call line if `wantsCall`). **No user text in the email** (company is never echoed), so the form can't be used to send arbitrary content. On 2xx → `markEmailed`.
+5. If `RESEND_API_KEY` set and daily cap `hit('email:day', 'day', 50)` passes: `fetch('https://api.resend.com/emails')` with `Idempotency-Key: lead-<id>`, `AbortSignal.timeout(10_000)`, fixed subject and body (report link + call line if `wantsCall`). **No user text in the email** (company is never echoed), so the form can't be used to send arbitrary content. On 2xx → `markEmailed`.
 6. Return `{ ok: true, emailed, url }`. Email failure or cap → still 200, `emailed: false`.
 - Logs: reason code + status only.
 - `lib/email.ts` *(suggestion)* holds the one `sendReportEmail()` so the route test can mock it, like `lib/limits` in the calculate test.
@@ -127,7 +129,7 @@ Blocks the live checks later. Needs you for the dashboard and the push.
 ## Step 4 — Lead form on the report (≈1 h)
 
 `app/r/[id]/report-view.tsx`: replace `ComingSoonForm` with a client `LeadForm` (new `app/r/[id]/lead-form.tsx`):
-- Email (required), company, role select, spend band select, honeypot hidden from users and screen readers, "I'd like a call" checkbox only in the high band, consent line (DECIDE 9).
+- Email (required), company, role select (Other → text box), spend select (Enter exact amount → number box), honeypot hidden from users and screen readers, "I'd like a call" checkbox only in the high band, consent line (decision 9).
 - `kind` = `price_alert` in the low band, `report` otherwise. Low band asks for email only *(suggestion)*.
 - States: idle → sending (button disabled) → done ("Sent to you@…" or "Saved. Email is off right now; here is your link: …" with a copy button) → error (message + keep inputs). `role="status"`, labels on every field, focus moves to the status.
 - Report id passes from `page.tsx` to `ReportView` (new prop).
@@ -139,12 +141,12 @@ Blocks the live checks later. Needs you for the dashboard and the push.
 
 ## Step 5 — Public page: metadata, OG image, 404 (≈2 h)
 
-1. `app/layout.tsx`: `metadataBase` (DECIDE 12).
+1. `app/layout.tsx`: `metadataBase` (decision 12).
 2. `lib/db.ts`: wrap `getReport` in React `cache()` so page, metadata and image share one query.
 3. `app/r/[id]/page.tsx`: `generateMetadata` → title "Save $X a year on LLM costs · CutCost" (or "already lean" wording by band), description, `openGraph` (type, url), `twitter: { card: 'summary_large_image' }`. Unknown ID → generic title.
-4. `app/r/[id]/opengraph-image.tsx`: 1200×630, `alt` with the figure, savings figure huge, today → optimised, "Check yours free" + domain. Uses `bandFor()` so a lean result never shows an invented saving. Unknown ID → generic CutCost card, not an error. Font per DECIDE 11 (file in `assets/`, read once at module scope).
+4. `app/r/[id]/opengraph-image.tsx`: 1200×630, `alt` with the figure, savings figure huge, today → optimised, "Check yours free" + domain. Uses `bandFor()` so a lean result never shows an invented saving. Unknown ID → generic CutCost card, not an error. Font per decision 11 (file in `assets/`, read once at module scope).
 5. **VERIFY** `twitter:image`; add `twitter-image.tsx` re-export if missing.
-6. 404: `app/not-found.tsx` with the site's look and a "Check your own savings" link (`/`). Per DECIDE 13, try moving the `getReport` await above `<Suspense>` in `page.tsx`; check with `curl.exe -I` that an unknown ID returns 404. If Cache Components blocks it, keep 200 + noindex and note it.
+6. 404: `app/not-found.tsx` with the site's look and a "Check your own savings" link (`/`). Per decision 13, try moving the `getReport` await above `<Suspense>` in `page.tsx`; check with `curl.exe -I` that an unknown ID returns 404. If Cache Components blocks it, keep 200 + noindex and note it.
 7. CTA back to Home on the public page: the existing "← Edit workload" link reads wrong for a visitor who didn't make the report. Add a clear "Check your own LLM bill" button near the top and bottom *(suggestion)*.
 8. Privacy check: grep that `app/r/` never imports lead functions; the page source and OG image show no email/company (there's nothing to strip, by design; write that in ARCHITECTURE).
 
@@ -172,16 +174,16 @@ Blocks the live checks later. Needs you for the dashboard and the push.
   150–300 words each. Conversations 1 and 2 are still open from Phases 4–5: all three are needed.
 - **UNIT_ECONOMICS.md draft:** outline with the brief's 4 bullets + "Show the math" table: contract size × margin = value; CAC per GTM channel (needs GTM.md, still open from Phase 5); funnel report → email → call → paid; back-solve for $1M ARR in 18 months. Assumptions marked.
 - **METRICS.md draft:** *(suggestion)* North Star = qualified calls booked per week (reports with savings >$1,000/mo that leave an email with "I'd like a call"); inputs: reports completed, share of reports shared (OG image fetches), email capture rate. Instrument first: counts from `reports` and `leads` tables (no new tooling). Change direction if capture rate stays under a stated number after N reports. You pick the numbers.
-- **Updates:** ARCHITECTURE.md (lead limits, email cap, Resend quota TODO answered, why stripping is structural), RFC.md decision log rows for each DECIDE, LANDING_COPY FAQ "Is my data stored?" (retention, delete on request), `.env.example` (`RESEND_FROM` if used), PLAN.md ticks, BUILD_LOG entry for 20 Dec.
+- **Updates:** ARCHITECTURE.md (lead limits, email cap, Resend quota TODO answered, why stripping is structural), RFC.md decision log rows for each DECIDE, LANDING_COPY FAQ "Is my data stored?" (retention, delete on request), PLAN.md ticks, BUILD_LOG entry.
 
 ## Commit plan
 
 | Commit | Contents | When |
 |---|---|---|
 | `docs: add Phase 6 plan` | this file | **19 Dec** (keeps the day count) |
-| `feat: add lead capture with rate limit and report email` | Steps 2–4 | 20 Dec |
-| `feat: add shareable report metadata, OG image and 404 page` | Step 5 | 20 Dec |
-| `docs: add conversations, unit economics and metrics drafts` | Step 6–7 docs | 20 Dec |
+| `feat: add lead capture with rate limit and report email` | Steps 2–4 | 21 Dec |
+| `feat: add shareable report metadata, OG image and 404 page` | Step 5 | 21 Dec |
+| `docs: add conversations, unit economics and metrics drafts` | Step 6–7 docs | 21 Dec |
 
 Before each: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
@@ -191,9 +193,9 @@ Before each: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 ## Risks
 
-- **Resend sender limit** may make the email work only for you (DECIDE 2). Mitigation: link always shown on screen.
+- **Resend sender limit** may make the email work only for you (decision 2). Mitigation: link always shown on screen.
 - **Customer conversations:** 0 of 3 held. The brief calls invented ones "an instant rejection". This is the biggest risk in the project, not the code.
-- **Git days:** only 3 so far; no commit on any of 19/20/21 drops below 5.
+- **Git days:** 4 so far (16–19 Dec), none on 20 Dec. **A commit today (21 Dec) is required** to reach 5.
 - **OG route + Cache Components** build behaviour isn't confirmed until `npm run build` runs in Step 5.
 - **Spam relay:** an emailed form can mail strangers. Fixed body, per-IP limit, daily cap and honeypot keep it small; it can't be zero without verification emails (skipped: no login in the brief).
 
@@ -201,4 +203,3 @@ Before each: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 - Step 1 VERIFYs: Resend sender scope, `x-forwarded-for` spoofing, `x-vercel-ip-country`.
 - Step 5 VERIFYs: `twitter:image` from `opengraph-image`, metadata in HTML for bots, real 404 status.
-- Your 14 decisions in Step 0.

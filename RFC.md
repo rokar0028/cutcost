@@ -92,6 +92,13 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 | AI fill replaces form lines, with a restore link | Decided | The example line would otherwise get calculated by mistake | PHASE5_PLAN.md, 18 Dec |
 | Gemini endpoint: smoke-test, prefer Interactions API | Decided | Docs moved recently; field names unconfirmed | Gemini docs, 18 Dec |
 | Phase 5 in three commits | Decided | Clearer git history | PHASE5_PLAN.md, 18 Dec |
+| Lead form: spend and role as a select or typed value, both optional | Decided | People can pick or write; bands stay easy to sort | PHASE6_PLAN.md, 21 Dec |
+| Lead limits: 5/IP/hour, 50 emails/day site-wide, fail closed | Decided | Route stores personal data and sends mail; Resend free plan stops at 100/day | PHASE6_PLAN.md, 21 Dec |
+| Resend shared sender, no own domain | Decided | No domain owned; link always shown on screen | PHASE6_PLAN.md, 21 Dec |
+| Call offer = checkbox, only over $1,000/month savings | Decided | Meterline is fictional, so no real calendar | Brief: "offered a call with Meterline" |
+| Price-drop signup shares the lead route and table | Decided | One set of limits covers both | PHASE6_PLAN.md, 21 Dec |
+| Leads kept 12 months or until deletion is requested | Decided | Stated under the form and in the FAQ; deleted by hand for now | PHASE6_PLAN.md, 21 Dec |
+| `metadataBase` from Vercel's production URL; Space Grotesk on the OG image if small; real 404 if small | Decided | Correct share links; image matches the page | PHASE6_PLAN.md, 21 Dec |
 | Tiers from provider positioning | Decided | No shared leaderboard checked for these exact versions; judgment marked | MODEL_TIERS.md |
 
 ## 7. Alternatives considered
