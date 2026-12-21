@@ -30,7 +30,7 @@ Meterline committed-capacity discount: **flat 20% off list price**. This is an a
 - Prompt caching: write $5 / $2.50 / $0.125 (5-minute cache), read $0.20 / $0.10 / $0.01 (Opus 5.5 / Sonnet 5.5 / Haiku 5.5) — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-21
 - Batch: input $2 / output $10, input $1 / output $5, input $0.05 / output $0.25 ("a 50 percent discount on both input and output tokens") — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-21
 - Batch + caching: **stack (stated)**. The page says "Batch API and prompt caching discounts can be combined." — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-21
-- Note: Haiku 5.5 prompts over 100,000 tokens pay $0.50 / $2.50. The engine uses the ≤100k price; creator-tool prompts are far shorter. Fable/Mythos models are priced higher but have limited availability, so Opus 5.5 is used as the flagship (the page's own advice starts with Opus 5.5).
+- Note: Haiku 5.5 prompts over 100,000 tokens pay $0.50 / $2.50. The engine switches to this rate above 100,000 tokens (see the context table below). Fable/Mythos models are priced higher but have limited availability, so Opus 5.5 is used as the flagship (the page's own advice starts with Opus 5.5).
 
 ## Google (Gemini)
 

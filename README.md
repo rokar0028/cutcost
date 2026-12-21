@@ -78,7 +78,8 @@ npm run build
 
 - **Report emails only reach the site owner.** I don't own a domain, and Resend's shared sender delivers only to the account's own address. Other visitors are shown their report link on screen.
 - **Price-drop alerts aren't built.** The form saves the request and says alerts aren't live yet.
-- **An unknown report link shows a "not found" page with HTTP status 200, not 404.** Next.js sends the page shell before the database lookup finishes. The page is marked `noindex`.
+- **Emails aren't verified.** The lead form asks visitors to tick "This is my own email address", but that is a statement, not proof. Real confirmation needs working email delivery, which needs a verified domain.
+- **Leads and reports are deleted after 12 months** by a small cleanup that runs when a lead is saved and on about 2% of report calls, not by a scheduled job. Deletion on request is by hand.
 
 ## More
 

@@ -84,7 +84,7 @@ Validating LLM output before it reaches the form.
 - returns 500 with a plain message when saving fails
 - rejects oversized bodies with 413
 
-### `tests/lead-route.test.ts` (7)
+### `tests/lead-route.test.ts` (9)
 
 `POST /api/lead`: saving, email, limits, privacy.
 
@@ -93,6 +93,8 @@ Validating LLM output before it reaches the form.
 - returns 404 for an unknown report
 - returns 429 over the limit and fails closed if the limiter is down
 - keeps the lead when the email fails or the daily cap is hit
+- gives the daily email slot back when the send fails, and purges expired data on save
+- rejects a lead that did not confirm the address is their own
 - sends no email for a price-drop signup
 - never logs the email address, even when the database error contains it
 
@@ -140,7 +142,7 @@ Workload input rules.
 - rejects zero lines
 - rejects more than 20 lines
 
-### `tests/engine-rules.test.ts` (7)
+### `tests/engine-rules.test.ts` (10)
 
 Provider rules in the cost engine, each with a hand-worked expected number.
 
@@ -151,6 +153,9 @@ Provider rules in the cost engine, each with a hand-worked expected number.
 - shows at most 3 options, cheapest first, and always lists models that meet the quality need
 - the committed discount is exactly 20% of what is left after the other levers
 - a prompt above the context limit is refused as an option for models that cannot hold it
+- never recommends a model while a cheaper one sits in its own table (3,000 random workloads)
+- the keep-your-model routing alternative is shown, and costs more, when a full model switch wins
+- the routing alternative is left out when routing is the pick, and when the need is frontier
 
 ### `tests/report-bands.test.ts` (6)
 
@@ -238,7 +243,7 @@ Link preview tags and share image.
 
 Restoring the form from browser storage.
 
-- starts with the example line when nothing is saved or the JSON is corrupt
+- starts with one empty line, with no sample numbers, when nothing is saved or the JSON is corrupt
 - keeps a valid saved workload exactly
 - turns empty or missing numbers into empty fields and bad enums into defaults
 - ignores a saved list that is empty or too long
@@ -247,9 +252,10 @@ Restoring the form from browser storage.
 
 ## Fixes of 21 Dec (evaluation findings)
 
-`tests/fixes.test.tsx` and two cases in `tests/intake-route.test.ts` (8 tests):
+`tests/fixes.test.tsx` and two cases in `tests/intake-route.test.ts` (9 tests):
 - A prompt too big for the current model's context window is flagged, names the workload, and is silent when everything fits.
 - A model the app doesn't price (self-hosted Llama, another provider) adds a stand-in sentence to the note, written by code, and the extra field never reaches the engine.
 - `robots.txt` blocks `/r/` and `/api/`.
 - `proxy.ts` rewrites an unknown report id to a real 404, passes a known one, and lets the request through if the database check fails.
 - Gemini 503 or 429 is retried once; a second failure shows "busy", and a 400 is never retried.
+- The report page says what keeping the model and routing only the easy requests would cost.

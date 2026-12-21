@@ -12,7 +12,7 @@ It only moves when the tool does both of its jobs: it found real savings for the
 
 | Metric | What moves it | Target |
 |---|---|---|
-| **Reports on real workloads per week** (not the example line) | Distribution, and how easy the form is | 50 |
+| **Reports on real workloads per week** (not test runs or empty forms) | Distribution, and how easy the form is | 50 |
 | **Share of reports over $1,000/month in savings** | Reaching the right teams | 20% |
 | **Share of those that leave an email** | Trust in the numbers, and the offer | 30% |
 

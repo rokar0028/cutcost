@@ -135,4 +135,21 @@ Limits were raised to 1,000 for the test, then restored. Reports are now **50 pe
 | 12 Flaky AI box | One retry after a Gemini 503 or 429, and the upstream status is logged |
 
 Checked on a local production build: unknown id gives 404 with the "can't find that page" screen, a real report gives 200 with `noindex`, the preview image still works. Not yet checked on the live site.
-Still open: 4, 7, 8, 9, 10, 11.
+Still open: 4, 7, 8, 9, 10, 11. The live site was checked after the deploy: unknown report gives 404, reports carry `noindex`, `robots.txt` is correct.
+
+## Bug hunt (21 Dec, evening): 6 bugs
+
+Method: read the backend and form code, ran 70,000 random workloads through the engine against its own rules, and probed the live site and Resend.
+
+| # | Where | Bug | Evidence | Status |
+|---|---|---|---|---|
+| A | Engine | The recommended model is chosen by list price, not by final cost after batch and caching. The report can show a cheaper model in its own table than the one it recommends, or say "keep your model" while a cheaper option sits below. About 1 in 27 random workloads. | DeepSeek Flash, agentic, 99% deferrable: "Keep DeepSeek Flash", table shows Mistral Large 4 $762/month cheaper. OpenAI Luna, cheapest: recommends Ministral at $18.61, table lists Haiku at $16.58 | Fixed, `8d2f98c`. The engine picks by final cost; a 3,000-workload test guards it |
+| B | Backend, email | Report emails reach nobody but the owner. Resend's shared sender answers 403 for any other address. Every real visitor sees "Saved, but we couldn't email you", and each failed attempt still uses one of the 50 emails a day | Resend API probe, 403 "You can only send testing emails to your own email address" | Partly fixed, `b457d57`. A failed send gives its email slot back and the form wording is honest. Real delivery needs a verified domain |
+| C | Backend, privacy | "Kept for up to 12 months" is not enforced. No job deletes leads or reports; the schema file says "deleted by hand for now". Reports grow without limit (each call stores a row) | `db/schema.sql:19`, no delete job anywhere | Fixed, `b457d57`. `purgeExpired()` deletes after 12 months; the SQL was run against the live database |
+| D | Backend, consent | Anyone can enter someone else's email. There is no confirmation step, so a stranger is recorded as a lead ("Meterline may contact you") and, once a domain is verified, would be emailed | The lead API accepts any valid address (tests E9, L5) | Partly fixed, `b457d57`. A required own-email box was added; real confirmation needs working email delivery |
+| E | User | The form opens pre-filled with a sample workload (Claude Opus 5.5, 100,000 requests). Pressing the button without typing gives a confident report on a workload nobody has, and it can be emailed or saved as a lead | Home page defaults: 100000 / 1000 / 500 | Fixed, `8d2f98c`. The form starts empty |
+| F | User | If the AI box is slow and the visitor edits the form while waiting, the answer overwrites their edits, and "Restore my previous lines" brings back the state from before they edited. (From the code: the callback keeps the lines from the moment of the click. Not reproduced in a browser.) | `workload-form.tsx` `filled()` | Fixed, `8d2f98c`. The undo snapshot is taken when the AI answer arrives. Not tested in a browser |
+
+Later, `9e36ecb` added the keep-your-model routing alternative to each workload; it changes no totals.
+
+Checked and fine: the engine's totals always add up, savings are never negative, `optimised` is never above `today`, no NaN; spoofing `x-forwarded-for` or `x-real-ip` does not get around the rate limits.

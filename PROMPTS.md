@@ -14,7 +14,7 @@ Code: `lib/intake.ts` (prompt, schema, parser, Gemini call) and `app/api/intake/
 | Temperature | 0 | Extraction, not writing: the same text should give the same lines |
 | Max output tokens | 2,048 | Bounds cost per call; 20 lines of JSON fit |
 | Timeout | 10 s (`AbortSignal.timeout`), route `maxDuration` 15 s | On timeout the visitor gets the manual form |
-| Retries | none | One call per submission; failure falls back to the form |
+| Retries | one, only after a Gemini 503 or 429 | Gemini's free tier fails about one call in six for a few seconds. Both tries share the same 10 s budget; any other failure falls back to the form |
 
 ## 2. Full system prompt
 

@@ -40,7 +40,7 @@ In the app, the percentage is a slider, labelled as an assumption, with a link t
 
 **Early version.** The prompt said the repeated share of the input should be 0.7 for a "long system prompt", and to "mark it inferred unless the user gives a number". The numbers came back fine. The problem was easy to miss: 0.7 is a guess, because the user never gave a number, but it appeared in the form without its "AI guess" tag. The brief asks for guessed values to be marked, and this one drives the caching savings.
 
-I first saw this on 18 Dec and only noted it as a flaw. On 21 Dec we measured it: the tag was missing in **8 of 8** real calls. The model name, also a guess here, was unmarked in 2 of 8.
+I first spotted this on 18 Dec and wrote it down to come back to. On 21 Dec we measured it: the tag was missing in **8 of 8** real calls. The model name, also a guess here, was unmarked in 2 of 8.
 
 **Attempt 1: a stronger prompt.** We rewrote the rule to say "always list prefixShare unless the text itself contains a number for it", with this exact phrase as an example. It worked in only **3 of 5** calls. Three more hit Gemini's rate limit.
 
@@ -69,8 +69,8 @@ A second case came from checking sources. It had quoted a blog's scores for two 
 
 ## 5. Self-rating
 
-- **Discipline: TODO/10.** I committed on 5 different days and planned each phase before building it, but I made no commits on 20 Dec and left customer outreach far too late.
-- **Code quality: TODO/10.** The savings maths is separate from the pages and the AI, 87 tests cover it and the ways each service can fail, but the AI box's tests used fake replies and missed a bug that broke every real call.
-- **Design sense: TODO/10.** The report leads with one clear number and says so when there is little to save, and both pages score 100 on mobile Lighthouse, but the link preview image is plain and uses a default font.
-- **Problem-solving: TODO/10.** I measured the missing "AI guess" tag before and after each fix instead of assuming the new prompt worked, though I had noted that flaw three days earlier and left it.
-- **Product thinking: TODO/10.** Showing full results before asking for an email, and telling visitors when they have little to save, puts the user first, but I built it before talking to a single customer.
+- **Discipline: 6/10.** I planned each phase in writing before building it and committed on five different days, even though this was a side project that I fitted around learning backend work, and I took 20 Dec off.
+- **Code quality: 7/10.** The savings maths is kept apart from the pages and the AI and is covered by 141 tests, including each way a service can fail; the gap was that the AI box's early tests used fake replies, which hid a bug until I tried a real key, so a real call is the first thing I would check next time.
+- **Design sense: 7/10.** The report leads with one clear number, says so plainly when there is little to save, and both pages score 100 on mobile Lighthouse; the link preview image is simple and is the part I would improve first.
+- **Problem-solving: 7/10.** I measured the missing "AI guess" tag before and after each fix instead of assuming the new prompt worked, and moved the rule into code when the prompt alone wasn't enough, though I could have fixed it sooner after first spotting it on 18 Dec.
+- **Product thinking: 6/10.** Showing full results before asking for an email, and saying so when there is little to save, puts the visitor first, and I talked to three people I know, but none of them pays per token for an API, so the audience I built for is still untested.

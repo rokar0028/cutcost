@@ -1,6 +1,6 @@
 # RFC: CutCost — LLM API savings estimator for creator-tool teams
 
-**Status:** Draft · **Author:** Kartik Agrawal · **Reviewers:** [TBD] · **Date:** 16 Dec 2026 · **Updated:** 21 Dec 2026 (after the bug check)
+**Status:** Draft · **Author:** Kartik Agrawal · **Reviewers:** none (self-reviewed) · **Date:** 16 Dec 2026 · **Updated:** 21 Dec 2026 (after two bug hunts)
 
 Labels: [Decided] agreed · [Suggested] proposed, not explicitly agreed · [Rejected] dropped · [TBD] missing.
 
@@ -62,7 +62,7 @@ Four rules keep the numbers honest [Decided, 21 Dec, after a bug check]:
 
 **Storage** [Suggested]: the report is saved in Neon at Calculate time with no personal data. The email attaches a lead later. Rate-limit and cap counters also live in Neon.
 
-**Abuse protection** [Decided]: per-IP rate limiting (10 intake, 30 calculate per hour, IPs stored as an HMAC), a 2,000-character input limit, a daily cap of 200 LLM calls, and a 10 s LLM timeout. See PHASE5_PLAN.md.
+**Abuse protection** [Decided]: per-IP rate limiting (10 intake, 50 calculate per hour, IPs stored as an HMAC), a 2,000-character input limit, a daily cap of 200 LLM calls, and a 10 s LLM timeout. See PHASE5_PLAN.md.
 
 ## 6. Decision log
 
@@ -92,7 +92,7 @@ Four rules keep the numbers honest [Decided, 21 Dec, after a bug check]:
 | Calculate route capped at 20 lines and 50 KB, no per-IP limit yet | Decided | Brief requires limits on lead + LLM routes only; revisit in Phase 5 | PHASE4_PLAN.md, 18 Dec |
 | Unstated batch+cache stacking = no stack | Decided | Conservative; avoids double-counting | Brief: "don't double-count" |
 | Intake limits: 2,000 chars, 10/IP/hour, 200 calls/day, 10 s timeout | Decided | Under $5/day even at 2027 paid prices; real users stay well under | PHASE5_PLAN.md, 18 Dec |
-| Per-IP limit on calculate: 30/hour | Decided | Stops anyone filling the reports table | PHASE5_PLAN.md, 18 Dec |
+| Per-IP limit on calculate: 50/hour | Decided | Stops anyone filling the reports table; raised from 30 on 21 Dec because a shared network could hit 30 | PHASE5_PLAN.md, 18 Dec; lib/schema.ts |
 | IPs stored as HMAC with a secret | Decided | A plain hash of an IPv4 address can be reversed | PHASE5_PLAN.md, 18 Dec |
 | EEA/CH/UK visitors skip the AI | Decided | Gemini free-tier terms allow only paid services for users there | Gemini API terms, 18 Dec |
 | AI fill replaces form lines, with a restore link | Decided | The example line would otherwise get calculated by mistake | PHASE5_PLAN.md, 18 Dec |
@@ -103,13 +103,18 @@ Four rules keep the numbers honest [Decided, 21 Dec, after a bug check]:
 | Resend shared sender, no own domain | Decided | No domain owned; link always shown on screen | PHASE6_PLAN.md, 21 Dec |
 | Call offer = checkbox, only over $1,000/month savings | Decided | Meterline is fictional, so no real calendar | Brief: "offered a call with Meterline" |
 | Price-drop signup shares the lead route and table | Decided | One set of limits covers both | PHASE6_PLAN.md, 21 Dec |
-| Leads kept 12 months or until deletion is requested | Decided | Stated under the form and in the FAQ; deleted by hand for now | PHASE6_PLAN.md, 21 Dec |
-| `metadataBase` from Vercel's production URL; built-in font on the OG image; unknown report = 404 page with 200 + noindex | Decided | Correct share links; Cache Components sends 200 before the lookup | PHASE6_PLAN.md, 21 Dec |
+| Leads kept 12 months or until deletion is requested | Decided | Stated under the form and in the FAQ; deleted automatically by purgeExpired() (on lead saves and ~2% of reports); deletion on request is by hand | lib/db.ts, 21 Dec |
+| `metadataBase` from Vercel's production URL; built-in font on the OG image; unknown report = real 404 from `proxy.ts`, and `noindex` on every report | Decided | Correct share links; Cache Components sends 200 before the page's own lookup, so the check runs first in a proxy | PHASE6_PLAN.md, 21 Dec |
 | Tiers from provider positioning | Decided | No shared leaderboard checked for these exact versions; judgment marked | MODEL_TIERS.md |
 | No caching below the provider's minimum prefix | Decided | Savings can't happen on a prefix the provider won't cache; a 400-token prompt showed about $1,350/month of false savings | Provider caching pages, 21 Dec |
 | Higher price for long prompts; skip models that can't hold the prompt | Decided | Haiku 5.5 is 5× above 100k tokens, OpenAI above 272k; a 200k prompt was priced about 5× too low | Provider pricing and model pages, 21 Dec |
 | Batch used only when it beats caching alone | Decided | Without it, marking more traffic as deferrable could raise the "optimised" cost | Bug check, 21 Dec |
 | No routing from a model below the quality need | Decided | The report would send a below-need model's traffic to an even smaller one without warning | Bug check, 21 Dec |
+| Recommend by cost after batch and caching, not list price | Decided | A random-workload test found about 1 in 27 reports recommending a model while a cheaper one sat in its own options table | EVAL_REPORT.md bug A, 21 Dec |
+| Show the keep-your-model routing cost beside a full model switch | Decided | A team may prefer to keep its model for hard requests; the report priced only the winner | 21 Dec |
+| Form starts empty, with no sample workload | Decided | Pressing the button untouched gave a confident report on a workload nobody has | EVAL_REPORT.md bug E, 21 Dec |
+| "This is my own email address" box; no email verification | Decided | Verification needs working email delivery, which needs a verified domain; the box records a statement only | EVAL_REPORT.md bug D, 21 Dec |
+| Retention enforced by cleanup on lead saves and ~2% of report calls | Decided | No cron job needed; deletion on request stays manual | EVAL_REPORT.md bug C, 21 Dec |
 | Reset the form's "Calculating…" state on return; hide undo once a line is added | Decided | Next.js keeps the hidden page's state, so the button stayed disabled after a report | Next.js preserving-UI-state guide, 21 Dec |
 
 ## 7. Alternatives considered
@@ -145,9 +150,9 @@ Four rules keep the numbers honest [Decided, 21 Dec, after a bug check]:
 
 | Question | Owner |
 |---|---|
-| Who are the 3 customer conversations with? | [TBD] |
-| How will we work: user codes with Claude teaching, or Claude scaffolds? | [TBD] |
-| ~~Exact limits~~ Answered: 2,000 chars, 10 intake/IP/hour, 30 calculate/IP/hour, 200 LLM calls/day, 10 s timeout | Decided |
+| ~~Who are the 3 customer conversations with?~~ Answered: R. (my brother), A. and K. (friends), all on subscriptions, not per-token APIs; see CUSTOMER_CONVERSATIONS.md | Decided |
+| ~~How will we work: user codes with Claude teaching, or Claude scaffolds?~~ Answered: Claude Code writes and I decide and review; see RETRO.md question 4 | Decided |
+| ~~Exact limits~~ Answered: 2,000 chars, 10 intake/IP/hour, 50 calculate/IP/hour (raised from 30), 200 LLM calls/day, 10 s timeout | Decided |
 | ~~Results message for $50–$1,000/month savings~~ Answered: plain savings + one quiet Meterline line | Decided |
 | ~~Visual style~~ Answered: pitch deck palette and fonts | Decided |
 | ~~BUILD_LOG Day 1: 15 or 16 Dec?~~ Answered: 16 Dec | Decided |
