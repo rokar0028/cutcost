@@ -35,6 +35,15 @@ describe('parseIntake: validating LLM output', () => {
     expect(r.labels['ai-1']).toBe('Support bot');
   });
 
+  it('marks values the description never states, even when the model forgets to', () => {
+    const guesses = (text: string) => {
+      const r = parseIntake(withLine({ inferred: [] }), ids, text);
+      return r.ok ? r.inferred['ai-1'] : r.reason;
+    };
+    expect(guesses('Support bot on GPT-4-class models, long system prompt')).toEqual(['model', 'prefixShare', 'quality']);
+    expect(guesses('Support bot on gpt 6.3 astra, 70% of the prompt repeats, best quality')).toEqual([]);
+  });
+
   it('rejects a model that is not in the price list', () => {
     expect(parseIntake(withLine({ model: 'openai/gpt-4' }))).toEqual({ ok: false, reason: 'invalid' });
   });

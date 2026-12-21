@@ -69,7 +69,7 @@ export async function POST(request: Request) {
     return fail('error', 502);
   }
 
-  const result = parseIntake(raw);
+  const result = parseIntake(raw, undefined, text);
   if (!result.ok) return result.reason === 'empty' ? fail('empty', 200) : fail('invalid', 502);
   return Response.json(result);
 }

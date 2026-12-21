@@ -1,6 +1,6 @@
 # TESTS.md — CutCost
 
-82 automated tests in 13 files, run with Vitest. They need no API keys, database or network: Neon, Gemini and Resend are replaced with fakes.
+83 automated tests in 13 files, run with Vitest. They need no API keys, database or network: Neon, Gemini and Resend are replaced with fakes.
 
 ## How to run
 
@@ -19,7 +19,7 @@ CI runs lint, type-check and all tests on every push to `main` (`.github/workflo
 |---|---|
 | 5+ tests on the cost engine | `tests/engine.test.ts` (11 tests) |
 | One proving levers aren't double-counted | `tests/engine.test.ts`: "4. levers are not double-counted: caching is priced on the new model, and savings sum to the total" |
-| 2+ tests on validating LLM output | `tests/intake.test.ts` (7 tests), plus the "invalid" case in `tests/intake-route.test.ts` |
+| 2+ tests on validating LLM output | `tests/intake.test.ts` (8 tests), plus the "invalid" case in `tests/intake-route.test.ts` |
 
 ## Every test
 
@@ -39,11 +39,12 @@ Cost engine: list prices, lever order, model choice, totals.
 - every priced model has a tier entry for every task type
 - reason never claims a model meets a quality need its tier is below
 
-### `tests/intake.test.ts` (7)
+### `tests/intake.test.ts` (8)
 
 Validating LLM output before it reaches the form.
 
 - turns a valid reply into form lines that pass the calculate schema, keeping what was inferred
+- marks values the description never states, even when the model forgets to
 - rejects a model that is not in the price list
 - rejects a share given as a percent instead of 0–1
 - rejects non-JSON, truncated JSON and missing fields

@@ -55,8 +55,23 @@ export type IntakeResult =
   | { ok: true; lines: WorkloadLine[]; labels: Record<string, string>; inferred: Record<string, string[]>; note?: string }
   | { ok: false; reason: 'invalid' | 'empty' };
 
+const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * Fields that must be guesses because the description never states them. The prompt asks the model to list these,
+ * but it skipped prefixShare in 8 of 8 live runs (21 Dec), so code decides. Marking too much is safe; too little isn't.
+ */
+function unstated(text: string, model: string): string[] {
+  const name = MODELS.find((m) => `${m.provider}/${m.id}` === model)?.name ?? model;
+  return [
+    ...(plain(text).includes(plain(name)) ? [] : ['model']),
+    ...(/%|percent|half|quarter|third/i.test(text) ? [] : ['prefixShare']),
+    ...(/best|frontier|quality|good enough|cheap/i.test(text) ? [] : ['quality']),
+  ];
+}
+
 /** Validates raw model text: JSON → IntakeSchema → WorkloadSchema (the same gate the form and calculate route use). */
-export function parseIntake(raw: string, makeId: (i: number) => string = () => crypto.randomUUID()): IntakeResult {
+export function parseIntake(raw: string, makeId: (i: number) => string = () => crypto.randomUUID(), text?: string): IntakeResult {
   let json: unknown;
   try {
     json = JSON.parse(raw);
@@ -72,7 +87,7 @@ export function parseIntake(raw: string, makeId: (i: number) => string = () => c
   const lines = parsed.data.lines.map(({ label, inferred: guessed, ...fields }, i): WorkloadLine => {
     const id = makeId(i);
     labels[id] = label.slice(0, 60); // trimmed, not rejected: Gemini ignores maxLength
-    inferred[id] = [...new Set(guessed)];
+    inferred[id] = [...new Set([...guessed, ...(text === undefined ? [] : unstated(text, fields.model))])];
     return { id, ...fields };
   });
   if (!WorkloadSchema.safeParse({ lines }).success) return { ok: false, reason: 'invalid' };

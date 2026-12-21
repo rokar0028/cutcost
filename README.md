@@ -54,7 +54,7 @@ Create the tables once by running [`db/schema.sql`](db/schema.sql) in Neon's SQL
 | `RESEND_API_KEY` | Emailing the report link | The link is shown on screen instead |
 
 ```bash
-npm test           # 82 tests, no keys or network needed
+npm test           # 83 tests, no keys or network needed
 npm run lint
 npm run typecheck
 npm run build
