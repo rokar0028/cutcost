@@ -130,13 +130,16 @@ function pipeline(portions: Portion[], line: WorkloadLine): Steps {
 
 const money = (x: number) => Math.abs(x).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: Math.abs(x) >= 100 ? 0 : 2 });
 
-function reasonFor(line: WorkloadLine, current: ModelPrice, change: ModelChange, current0: number): string {
+function reasonFor(line: WorkloadLine, current: ModelPrice, change: ModelChange): string {
   const task = TASK_LABEL[line.taskType];
   const need = QUALITY_LABEL[line.quality];
   if (change.kind === 'downgrade') {
     const to = BY_KEY.get(change.to)!;
-    const pct = current0 > 0 ? Math.round((1 - listCost(to, line.requestsPerMonth, line) / current0) * 100) : 0;
-    return `${to.name} meets your ${need} need for ${task} at ${pct}% lower list price.`;
+    // Compare what you'd pay after batch and caching, the same figure the options table ranks by.
+    const now = pipeline([{ model: current, n: line.requestsPerMonth }], line).afterCaching;
+    const then = pipeline([{ model: to, n: line.requestsPerMonth }], line).afterCaching;
+    const pct = now > 0 ? Math.round((1 - then / now) * 100) : 0;
+    return `${to.name} meets your ${need} need for ${task} at ${pct}% lower cost after batch and caching.`;
   }
   if (change.kind === 'routing') {
     const small = BY_KEY.get(change.small)!;
@@ -186,10 +189,10 @@ export function calculateLine(line: WorkloadLine): LineResult {
   let best = pipeline([{ model: current, n: N }], line);
 
   if (line.quality !== 'frontier') {
-    // Downgrade: cheapest-in-practice model that meets the quality need and is cheaper at list price.
+    // Downgrade: the model that meets the quality need and costs least after batch and caching, so the pick matches the options table.
     for (const m of MODELS) {
       const t = tierOf(line.taskType, keyOf(m));
-      if (t === null || RANK[t] < RANK[line.quality] || !fits(m, line) || listCost(m, N, line) >= current0) continue;
+      if (t === null || RANK[t] < RANK[line.quality] || !fits(m, line)) continue;
       const steps = pipeline([{ model: m, n: N }], line);
       if (steps.afterCaching < best.afterCaching) {
         best = steps;
@@ -225,7 +228,7 @@ export function calculateLine(line: WorkloadLine): LineResult {
       caching: best.afterBatch - best.afterCaching,
       committed: best.afterCaching - final,
     },
-    reason: reasonFor(line, current, change, current0),
+    reason: reasonFor(line, current, change),
     options: optionsFor(line, current),
   };
 }

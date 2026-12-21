@@ -82,7 +82,7 @@ export default function ReportView({ id, report, pricesCheckedAt, lines = [] }: 
               <span aria-hidden className="col-span-2 h-3 rounded-full bg-paper-2 sm:col-span-1">
                 <span
                   className="block h-3 rounded-full bg-saved"
-                  style={{ width: `${(report.byLever[k] / maxLever) * 100}%` }}
+                  style={{ width: `${Math.max(0, report.byLever[k] / maxLever) * 100}%` }}
                 />
               </span>
             </li>

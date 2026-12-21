@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { calculateLine } from '../lib/engine';
+import { MODELS } from '../lib/pricing';
 import type { WorkloadLine } from '../lib/engine-types';
 
 // Every expected number below was worked out by hand from the prices in lib/pricing.ts.
@@ -68,5 +69,28 @@ describe('provider rules in the cost engine', () => {
     // 300k + 500 tokens exceed Mistral Small 4's 256k window but fit Claude Sonnet 5.5.
     const r = calculateLine({ ...base, model: 'anthropic/claude-sonnet-5-5', quality: 'good_enough', inputTokens: 300_000, requestsPerMonth: 1000 });
     for (const o of r.options) expect(o.model).not.toMatch(/mistral-small|ministral|gpt-oss/);
+  });
+});
+
+describe('recommendation matches the options table', () => {
+  test('never recommends a model while a cheaper one sits in its own table', () => {
+    const tasks = ['chat', 'classification', 'summarisation', 'code', 'rag', 'agentic'] as const;
+    const quals = ['good_enough', 'cheapest'] as const;
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+    for (let i = 0; i < 3000; i++) {
+      const m = MODELS[Math.floor(rnd() * MODELS.length)];
+      const line = {
+        id: 'x', model: `${m.provider}/${m.id}`, requestsPerMonth: Math.ceil(rnd() * 1e7),
+        inputTokens: Math.ceil(rnd() * 3000), outputTokens: Math.ceil(rnd() * 1500),
+        taskType: tasks[Math.floor(rnd() * 6)], quality: quals[Math.floor(rnd() * 2)],
+        prefixShare: Math.round(rnd() * 10) / 10, deferrableShare: Math.round(rnd() * 10) / 10,
+      } as WorkloadLine;
+      const r = calculateLine(line);
+      expect(r.cost.afterCaching).toBeLessThanOrEqual(r.cost.current + 1e-9);
+      if (r.change.kind === 'routing') continue; // routing mixes two models, so it has no single table row
+      const cheapest = Math.min(...r.options.map((o) => o.monthlyCost));
+      expect(r.cost.afterCaching).toBeLessThanOrEqual(cheapest + 1e-6);
+    }
   });
 });

@@ -22,10 +22,6 @@ const QUALITIES: [Quality, string][] = [
 const PROVIDERS = [...new Set(MODELS.map((m) => m.provider))];
 const KEYS = new Set(MODELS.map((m) => `${m.provider}/${m.id}`));
 
-const EXAMPLE: WorkloadLine = {
-  id: 'line-1', model: 'anthropic/claude-opus-5-5', requestsPerMonth: 100_000, inputTokens: 1000, outputTokens: 500,
-  taskType: 'chat', quality: 'good_enough', prefixShare: 0.8, deferrableShare: 0.5,
-};
 const BLANK: Omit<WorkloadLine, 'id'> = {
   model: 'openai/gpt-6.2-sol', requestsPerMonth: NaN, inputTokens: NaN, outputTokens: NaN,
   taskType: 'chat', quality: 'good_enough', prefixShare: 0, deferrableShare: 0,
@@ -38,7 +34,7 @@ const num = (v: unknown) => (typeof v === 'number' ? v : NaN); // JSON turns an 
 export function restore(): WorkloadLine[] {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
-    if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_LINES) return [EXAMPLE];
+    if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_LINES) return [{ ...BLANK, id: 'line-1' }];
     return raw.map((l, i): WorkloadLine => ({
       id: typeof l?.id === 'string' ? l.id : `line-${i + 1}`,
       model: KEYS.has(l?.model) ? l.model : BLANK.model,
@@ -52,7 +48,7 @@ export function restore(): WorkloadLine[] {
       routingShare: typeof l?.routingShare === 'number' ? l.routingShare : undefined,
     }));
   } catch {
-    return [EXAMPLE];
+    return [{ ...BLANK, id: 'line-1' }];
   }
 }
 
@@ -86,6 +82,8 @@ export default function WorkloadForm() {
   const [message, setMessage] = useState('');
   const [guesses, setGuesses] = useState<Guesses>(restoreGuesses);
   const [notice, setNotice] = useState('');
+  const latest = useRef({ lines, guesses }); // what is on screen now, so a slow AI answer doesn't act on stale state
+  useLayoutEffect(() => { latest.current = { lines, guesses }; });
   const [previous, setPrevious] = useState<{ lines: WorkloadLine[]; guesses: Guesses } | null>(null);
   const noticeRef = useRef<HTMLDivElement>(null);
   // Next hides this page instead of unmounting it, so without this the button is still "Calculating…" on return.
@@ -107,7 +105,7 @@ export default function WorkloadForm() {
     store(GUESS_KEY, next);
   }
   function filled(fill: IntakeFill) {
-    setPrevious({ lines, guesses });
+    setPrevious(latest.current);
     save(fill.lines);
     saveGuesses(Object.fromEntries(fill.lines.map((l) => [l.id, { label: fill.labels[l.id] ?? '', fields: fill.inferred[l.id] ?? [] }])));
     setErrors({});

@@ -9,11 +9,13 @@ function withStorage(value: string | null) {
 describe('restore() saved form state', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('starts with the example line when nothing is saved or the JSON is corrupt', () => {
+  it('starts with one empty line (no sample numbers) when nothing is saved or the JSON is corrupt', () => {
     withStorage(null);
     expect(restore()).toHaveLength(1);
+    expect(restore()[0].requestsPerMonth).toBeNaN();
     withStorage('{not json');
-    expect(restore()[0].model).toBe('anthropic/claude-opus-5-5');
+    const [l] = restore();
+    expect([l.requestsPerMonth, l.inputTokens, l.outputTokens].every(Number.isNaN)).toBe(true);
   });
 
   it('keeps a valid saved workload exactly', () => {
