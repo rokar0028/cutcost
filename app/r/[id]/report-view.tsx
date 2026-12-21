@@ -14,7 +14,13 @@ export function bandFor(r: Report): Band {
   return 'mid';
 }
 
-const usd = (v: number) =>
+/** One headline for the page, the link preview and the share image, so none of them can claim more than the others. */
+export function headline(r: Report): string {
+  if (r.currentMonthly - r.optimisedMonthly <= 0) return 'No savings found';
+  return bandFor(r) === 'low' ? 'Your setup is already lean' : `You could save ${usd(r.annualSavings)} a year`;
+}
+
+export const usd = (v: number) =>
   v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 2 });
 const TIER_LABEL: Record<Quality, string> = { frontier: 'Frontier', good_enough: 'Good enough', cheapest: 'Cheapest that works' };
 const LEVERS: [keyof LeverSavings, string][] = [
@@ -40,10 +46,10 @@ export default function ReportView({ id, report, pricesCheckedAt }: { id: string
   return (
     <article className="flex flex-col gap-14">
       <header>
-        <Link href="/" className="text-sm text-body underline hover:text-ink">← Edit workload</Link>
+        <Link href="/" className="text-sm text-body underline hover:text-ink">← Check another workload</Link>
         <p className="mt-6 text-sm font-semibold uppercase tracking-widest text-saved">CutCost report</p>
         <h1 className="mt-3 font-display text-3xl font-semibold sm:text-5xl">
-          {monthly <= 0 ? 'No savings found' : band === 'low' ? 'Your setup is already lean' : `You could save ${usd(report.annualSavings)} a year`}
+          {headline(report)}
         </h1>
         <dl className="mt-8 grid gap-4 sm:grid-cols-3">
           <Stat label="Today" value={usd(report.currentMonthly)} unit="per month" tone="text-today" />
@@ -93,6 +99,14 @@ export default function ReportView({ id, report, pricesCheckedAt }: { id: string
             <a className="underline" href="https://github.com/rokar0028/cutcost/blob/main/PRICING_SOURCES.md">sources</a>).
           </li>
         </ul>
+      </section>
+
+      <section aria-labelledby="own" className="rounded-2xl bg-ink p-6 text-paper sm:p-8">
+        <h2 id="own" className="font-display text-2xl font-semibold">What would your LLM bill look like?</h2>
+        <p className="mt-3 text-paper/80">Free, no login. Describe your workload and get a report like this one.</p>
+        <Link href="/" className="mt-5 inline-block rounded-full bg-accent px-5 py-2.5 font-semibold text-ink">
+          Check your own savings
+        </Link>
       </section>
     </article>
   );

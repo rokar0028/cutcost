@@ -1,7 +1,25 @@
-import { Suspense } from 'react';
+import { cache, Suspense } from 'react';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getReport } from '../../../lib/db';
-import ReportView from './report-view';
+import ReportView, { headline, usd } from './report-view';
+
+const loadReport = cache(getReport); // one query for the metadata and the page
+
+export async function generateMetadata({ params }: PageProps<'/r/[id]'>): Promise<Metadata> {
+  const { id } = await params;
+  const stored = await loadReport(id);
+  if (!stored) return { title: 'Report not found | CutCost' };
+  const r = stored.result;
+  const title = `${headline(r)} | CutCost LLM savings report`;
+  const description = `LLM spend today: ${usd(r.currentMonthly)} a month. Optimised: ${usd(r.optimisedMonthly)} a month. See where each saving comes from, then check your own.`;
+  return {
+    title,
+    description,
+    openGraph: { title, description, url: `/r/${id}`, siteName: 'CutCost', type: 'website' },
+    twitter: { card: 'summary_large_image', title, description },
+  };
+}
 
 export default function ReportPage({ params }: PageProps<'/r/[id]'>) {
   return (
@@ -15,7 +33,7 @@ export default function ReportPage({ params }: PageProps<'/r/[id]'>) {
 
 async function StoredReport({ params }: { params: PageProps<'/r/[id]'>['params'] }) {
   const { id } = await params;
-  const stored = await getReport(id);
-  if (!stored) notFound();
+  const stored = await loadReport(id);
+  if (!stored) notFound(); // the shell is already sent, so the status is 200 + noindex (Next loading.md, "Status codes")
   return <ReportView id={id} report={stored.result} pricesCheckedAt={stored.pricesCheckedAt} />;
 }
