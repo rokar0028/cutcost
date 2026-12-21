@@ -91,3 +91,4 @@ npm run build
 | [TESTS.md](TESTS.md) | Every automated test |
 | [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md), [METRICS.md](METRICS.md), [LANDING_COPY.md](LANDING_COPY.md) | The business side |
 | [BUILD_LOG.md](BUILD_LOG.md) | What happened each day |
+| [RETRO.md](RETRO.md) | What went wrong, what I changed, how I used AI |
