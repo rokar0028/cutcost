@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ROLES, SPEND_BANDS } from '../../../lib/schema';
 
-const CONTACT = 'kartikagrawal2803@gmail.com';
+const CONTACT = 'kartik.agrawal.dev@gmail.com';
 
 type Props = { reportId: string; kind: 'report' | 'price_alert'; label: string; offerCall?: boolean; dark?: boolean };
 
