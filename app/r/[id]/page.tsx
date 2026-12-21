@@ -16,6 +16,7 @@ export async function generateMetadata({ params }: PageProps<'/r/[id]'>): Promis
   return {
     title,
     description,
+    robots: { index: false, follow: false }, // a report is for whoever has the link, not for search results
     openGraph: { title, description, url: `/r/${id}`, siteName: 'CutCost', type: 'website' },
     twitter: { card: 'summary_large_image', title, description },
   };
@@ -34,6 +35,6 @@ export default function ReportPage({ params }: PageProps<'/r/[id]'>) {
 async function StoredReport({ params }: { params: PageProps<'/r/[id]'>['params'] }) {
   const { id } = await params;
   const stored = await loadReport(id);
-  if (!stored) notFound(); // the shell is already sent, so the status is 200 + noindex (Next loading.md, "Status codes")
-  return <ReportView id={id} report={stored.result} pricesCheckedAt={stored.pricesCheckedAt} />;
+  if (!stored) notFound(); // proxy.ts answers 404 before streaming for a missing id; this is the fallback if that check was skipped
+  return <ReportView id={id} report={stored.result} pricesCheckedAt={stored.pricesCheckedAt} lines={stored.input} />;
 }

@@ -60,6 +60,14 @@ function pricesAt(m: ModelPrice, line: WorkloadLine): ModelPrice {
 
 const fits = (m: ModelPrice, line: WorkloadLine) => line.inputTokens + line.outputTokens <= m.contextTokens;
 
+/** Lines whose current model can't hold one request. The maths still prices them, so the report must say so. */
+export function contextOverflows(lines: WorkloadLine[]): { lineId: string; model: string; tokens: number; limit: number }[] {
+  return lines.flatMap((l) => {
+    const m = MODELS.find((x) => `${x.provider}/${x.id}` === l.model);
+    return m && !fits(m, l) ? [{ lineId: l.id, model: l.model, tokens: l.inputTokens + l.outputTokens, limit: m.contextTokens }] : [];
+  });
+}
+
 function listCost(model: ModelPrice, n: number, line: WorkloadLine): number {
   const m = pricesAt(model, line);
   return (n * (line.inputTokens * m.inputPerM + line.outputTokens * m.outputPerM)) / 1e6;

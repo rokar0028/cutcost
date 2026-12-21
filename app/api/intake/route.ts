@@ -27,6 +27,22 @@ const MESSAGES: Record<Reason, string> = {
 };
 const fail = (reason: Reason, status: number) => Response.json({ ok: false, reason, message: MESSAGES[reason] + FORM }, { status });
 
+const isBusy = (err: GeminiHttpError) => err.status === 503 || err.status === 429;
+
+/** Gemini's free tier fails about one call in six with 503/429 that clears in seconds, so one quick retry. Same 10 s budget for both tries. */
+async function callWithRetry(text: string): Promise<string> {
+  const signal = AbortSignal.timeout(LIMITS.llmTimeoutMs);
+  try {
+    return await callGemini(text, signal);
+  } catch (err) {
+    if (!(err instanceof GeminiHttpError)) throw err;
+    console.warn('intake: Gemini answered', err.status); // the only record of why a visitor saw "busy"
+    if (!isBusy(err)) throw err;
+    await new Promise((r) => setTimeout(r, 1000));
+    return callGemini(text, signal);
+  }
+}
+
 export async function POST(request: Request) {
   // IP_HASH_SECRET too: without it the limiter can't run, and the intake must not call the LLM unlimited.
   if (!process.env.GEMINI_API_KEY || !process.env.IP_HASH_SECRET || process.env.INTAKE_DISABLED === '1') {
@@ -60,11 +76,11 @@ export async function POST(request: Request) {
 
   let raw: string;
   try {
-    raw = await callGemini(text.trim(), AbortSignal.timeout(LIMITS.llmTimeoutMs));
+    raw = await callWithRetry(text.trim());
   } catch (err) {
     if (err instanceof Error && err.name === 'TimeoutError') return fail('timeout', 504);
     // Gemini's free tier answers 503 "high demand" or 429 when its own limits are hit.
-    if (err instanceof GeminiHttpError && (err.status === 503 || err.status === 429)) return fail('busy', 503);
+    if (err instanceof GeminiHttpError && isBusy(err)) return fail('busy', 503);
     console.error('intake LLM call failed', err instanceof Error ? err.message : 'unknown');
     return fail('error', 502);
   }

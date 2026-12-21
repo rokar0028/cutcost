@@ -28,6 +28,12 @@ export async function getReport(id: string): Promise<StoredReport | null> {
   return { input: r.input, result: r.result, pricesCheckedAt: r.checked };
 }
 
+/** Cheap existence check for proxy.ts, so a missing report can answer 404 before the page starts streaming. */
+export async function reportExists(id: string): Promise<boolean> {
+  if (!/^[A-Za-z0-9_-]{12}$/.test(id)) return false;
+  return (await sql()`select 1 from reports where id = ${id}`).length > 0;
+}
+
 /** Leads hold personal data: write-only from the app, and no page reads them. */
 export async function saveLead(l: Lead): Promise<string> {
   const id = randomBytes(9).toString('base64url');

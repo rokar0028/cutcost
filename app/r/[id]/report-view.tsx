@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import type { LeverSavings, LineResult, Quality, Report } from '../../../lib/engine-types';
+import { contextOverflows } from '../../../lib/engine';
+import type { LeverSavings, LineResult, Quality, Report, WorkloadLine } from '../../../lib/engine-types';
 import { COMMITTED_DISCOUNT, modelName } from '../../../lib/pricing';
 import LeadForm from './lead-form';
 
@@ -38,7 +39,7 @@ function changeText(l: LineResult): string {
   return `Keep ${modelName(l.currentModel)}`;
 }
 
-export default function ReportView({ id, report, pricesCheckedAt }: { id: string; report: Report; pricesCheckedAt: string }) {
+export default function ReportView({ id, report, pricesCheckedAt, lines = [] }: { id: string; report: Report; pricesCheckedAt: string; lines?: WorkloadLine[] }) {
   const monthly = report.currentMonthly - report.optimisedMonthly;
   const band = bandFor(report);
   const maxLever = Math.max(...LEVERS.map(([k]) => report.byLever[k]), 1e-9);
@@ -57,6 +58,14 @@ export default function ReportView({ id, report, pricesCheckedAt }: { id: string
           <Stat label="Annual savings" value={usd(report.annualSavings)} unit="per year" tone="text-paper" dark />
         </dl>
       </header>
+
+      {contextOverflows(lines).map((o) => (
+        <p key={o.lineId} role="note" className="rounded-2xl border border-today/40 bg-white p-5 text-sm">
+          <strong>Check workload {lines.findIndex((l) => l.id === o.lineId) + 1}:</strong> {modelName(o.model)} can&rsquo;t hold{' '}
+          {o.tokens.toLocaleString('en-US')} tokens in one request (its limit is {o.limit.toLocaleString('en-US')}). The figures
+          below price it as if it could, so check your token numbers first.
+        </p>
+      ))}
 
       <BandMessage id={id} band={band} monthly={monthly} committed={report.byLever.committed} />
 

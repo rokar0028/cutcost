@@ -11,6 +11,14 @@ export const metadata: Metadata = {
   title: "CutCost: cut your LLM bill, keep your quality",
   description:
     "A free savings check for teams building AI tools. See which cheaper models, caching and batch pricing you're missing.",
+  openGraph: {
+    title: "CutCost: cut your LLM bill, keep your quality",
+    description: "See which cheaper models, caching and batch pricing you're missing. Free, no login.",
+    siteName: "CutCost",
+    type: "website",
+    url: "/",
+  },
+  twitter: { card: "summary", title: "CutCost: cut your LLM bill, keep your quality" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

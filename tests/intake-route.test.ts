@@ -66,6 +66,30 @@ describe('POST /api/intake', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('retries once when Gemini says 503, then returns the lines', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response('busy', { status: 503 }))
+      .mockResolvedValueOnce(Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(reply) }] } }] }));
+    vi.stubGlobal('fetch', fetch);
+    const res = await post('Support bot');
+    expect(res.status).toBe(200);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives up with "busy" after two 429s, and never retries a 400', async () => {
+    const busy = vi.fn(async () => new Response('slow down', { status: 429 }));
+    vi.stubGlobal('fetch', busy);
+    const res = await post('Support bot');
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ reason: 'busy' });
+    expect(busy).toHaveBeenCalledTimes(2);
+
+    const bad = vi.fn(async () => new Response('bad request', { status: 400 }));
+    vi.stubGlobal('fetch', bad);
+    expect((await post('Support bot')).status).toBe(502);
+    expect(bad).toHaveBeenCalledTimes(1);
+  });
+
   it('falls back with "timeout" when Gemini is too slow', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => {
       throw new DOMException('The operation timed out.', 'TimeoutError');

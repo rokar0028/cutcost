@@ -239,7 +239,7 @@ type CardProps = {
   onRemove: () => void;
 };
 
-function LineCard({ line, index, guess, errors, canRemove, onChange, onRemove }: CardProps) {
+export function LineCard({ line, index, guess, errors, canRemove, onChange, onRemove }: CardProps) {
   const id = (f: string) => `l${index}-${f}`;
   const g = (f: string) => guess?.fields.includes(f) ?? false;
   const err = (f: string) => errors[`lines.${index}.${f}`];

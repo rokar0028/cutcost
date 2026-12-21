@@ -1,6 +1,6 @@
 # TESTS.md — CutCost
 
-87 automated tests in 13 files, run with Vitest. They need no API keys, database or network: Neon, Gemini and Resend are replaced with fakes.
+135 automated tests in 20 files, run with Vitest. They need no API keys, database or network: Neon, Gemini and Resend are replaced with fakes.
 
 ## How to run
 
@@ -140,6 +140,76 @@ Workload input rules.
 - rejects zero lines
 - rejects more than 20 lines
 
+### `tests/engine-rules.test.ts` (7)
+
+Provider rules in the cost engine, each with a hand-worked expected number.
+
+- Gemini does not stack batch with caching, and a prefix under its 4,096-token minimum is not cached
+- DeepSeek has no batch API, so deferrable traffic saves nothing there; caching is priced at its own rates
+- a routing share set by the visitor replaces the task default, and 0 turns routing off
+- a frontier line is never moved to another model, however cheap one is
+- shows at most 3 options, cheapest first, and always lists models that meet the quality need
+- the committed discount is exactly 20% of what is left after the other levers
+- a prompt above the context limit is refused as an option for models that cannot hold it
+
+### `tests/report-bands.test.ts` (6)
+
+Which message a report gets, at each edge, and how money is shown.
+
+- over $1,000/month saved goes to Meterline; exactly $1,000 does not
+- under $50/month saved is lean; exactly $50 is not
+- under 5% saved before the committed discount is lean, even above $50
+- a report that costs more than it saves is lean
+- headline says what was found, never more than the band allows
+- usd shows cents under $100 and whole dollars above
+
+### `tests/tiers.test.ts` (4)
+
+Quality tiers match MODEL_TIERS.md.
+
+- the three flagships of OpenAI, Anthropic and Google are frontier for every task
+- small models are not allowed at all for agentic work
+- Haiku 5.5 is good enough for classification but only "cheapest that works" for chat
+- an unknown model has no tier, and the ranks run cheapest < good enough < frontier
+
+### `tests/gemini-call.test.ts` (5)
+
+The request sent to Gemini and how its answer is read (fake fetch, no key needed).
+
+- sends the description as data with the fixed system prompt, JSON output and the schema
+- joins the answer parts and drops "thought" parts
+- returns an empty string when Gemini sends no candidates
+- throws an error carrying the HTTP status, with nothing from the body
+- the schema has none of the keywords that made Gemini answer 400, but keeps the structure
+
+### `tests/email.test.ts` (3)
+
+The report email (fake fetch).
+
+- posts to Resend with the key, an idempotency key from the lead, and the report link
+- mentions the call only when the visitor asked for one
+- fails with the status only, never the response body that can repeat the address
+
+### `tests/ui-render.test.tsx` (15)
+
+What a visitor sees, rendered to HTML: home page, workload card, plain-English box, lead form, 404 page. These check content, labels and accessibility attributes. Clicks and typing are not simulated (no browser library is installed); those flows were checked by hand in a browser.
+
+- home page: states the real number of models and providers, so the copy cannot go stale
+- workload card: shows every field the engine needs, with percentages as 0 to 100
+- workload card: lists every model, grouped by its provider, with the current one selected
+- workload card: marks only the fields the AI guessed, in the label text
+- workload card: shows the routing slider with the task default, and hides it for a frontier line
+- workload card: uses the visitor's routing share instead of the default when one is set
+- workload card: shows a field error next to its field and marks the field invalid
+- workload card: offers Remove only when there is more than one workload
+- workload card: leaves a number field empty, not "NaN", when it has no value yet
+- plain-English box: caps the text at the server limit, shows the count, and says where the text goes
+- lead form: asks for an email, and for company, role and spend only when emailing the report
+- lead form: asks only for an email on the price-drop signup
+- lead form: offers the call checkbox only when asked to
+- lead form: states the retention period and how to have details deleted
+- 404 page: tells the visitor what happened and links home
+
 ### `tests/pricing.test.ts` (1)
 
 Price list has a source for every model.
@@ -174,3 +244,12 @@ Restoring the form from browser storage.
 - ignores a saved list that is empty or too long
 - keeps well-formed entries and drops malformed ones instead of crashing
 - returns no marks for missing, corrupt or array storage
+
+## Fixes of 21 Dec (evaluation findings)
+
+`tests/fixes.test.tsx` and two cases in `tests/intake-route.test.ts` (8 tests):
+- A prompt too big for the current model's context window is flagged, names the workload, and is silent when everything fits.
+- A model the app doesn't price (self-hosted Llama, another provider) adds a stand-in sentence to the note, written by code, and the extra field never reaches the engine.
+- `robots.txt` blocks `/r/` and `/api/`.
+- `proxy.ts` rewrites an unknown report id to a real 404, passes a known one, and lets the request through if the database check fails.
+- Gemini 503 or 429 is retried once; a second failure shows "busy", and a 400 is never retried.
