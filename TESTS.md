@@ -1,6 +1,6 @@
 # TESTS.md — CutCost
 
-83 automated tests in 13 files, run with Vitest. They need no API keys, database or network: Neon, Gemini and Resend are replaced with fakes.
+87 automated tests in 13 files, run with Vitest. They need no API keys, database or network: Neon, Gemini and Resend are replaced with fakes.
 
 ## How to run
 
@@ -17,13 +17,13 @@ CI runs lint, type-check and all tests on every push to `main` (`.github/workflo
 
 | Requirement | Where |
 |---|---|
-| 5+ tests on the cost engine | `tests/engine.test.ts` (11 tests) |
+| 5+ tests on the cost engine | `tests/engine.test.ts` (15 tests) |
 | One proving levers aren't double-counted | `tests/engine.test.ts`: "4. levers are not double-counted: caching is priced on the new model, and savings sum to the total" |
 | 2+ tests on validating LLM output | `tests/intake.test.ts` (8 tests), plus the "invalid" case in `tests/intake-route.test.ts` |
 
 ## Every test
 
-### `tests/engine.test.ts` (11)
+### `tests/engine.test.ts` (15)
 
 Cost engine: list prices, lever order, model choice, totals.
 
@@ -34,6 +34,10 @@ Cost engine: list prices, lever order, model choice, totals.
 - 5. routing is used when no cheaper qualifying model exists
 - 6. a line already on the cheapest model gets no model change and no pricier option shown as savings
 - 7. zero requests gives zero everywhere, no NaN
+- 8. no caching saving when the repeated prefix is shorter than the provider minimum
+- 9. prompts over a provider's long-prompt threshold are priced at the higher rate, and models that cannot hold them are not offered
+- 10. batch is used only when it beats caching alone, so more deferrable traffic never raises the cost
+- 11. a model already below the quality need is not routed to a smaller one
 - report totals and annual savings add up across lines
 - invalid input is refused
 - every priced model has a tier entry for every task type
@@ -140,7 +144,7 @@ Workload input rules.
 
 Price list has a source for every model.
 
-- every model has a sourced, positive, internally consistent price
+- every model has a sourced, positive, internally consistent price, cache minimum, context size and long-prompt rule
 
 ### `tests/report-view.test.tsx` (5)
 

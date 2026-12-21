@@ -49,15 +49,16 @@ describe('cost engine', () => {
   });
 
   test('4. levers are not double-counted: caching is priced on the new model, and savings sum to the total', () => {
-    const r = calculateLine({ ...base, quality: 'good_enough', requestsPerMonth: 100_000, prefixShare: 0.8, deferrableShare: 0.5 });
+    // 2,000 input tokens, so the 1,600-token prefix is above Groq's 1,024-token cache minimum.
+    const r = calculateLine({ ...base, inputTokens: 2000, quality: 'good_enough', requestsPerMonth: 100_000, prefixShare: 0.8, deferrableShare: 0.5 });
     expect(r.change).toEqual({ kind: 'downgrade', to: 'groq/openai/gpt-oss-120b' });
-    expect(r.savings.downgrade).toBeCloseTo(1331.5, 6);
-    expect(r.savings.batch).toBeCloseTo(17.125, 6);
-    // On Opus, caching would have saved 177.5424; that is not a real saving once Opus is replaced.
-    expect(r.savings.caching).toBeCloseTo(5.44368, 6);
-    expect(r.savings.committed).toBeCloseTo(9.186264, 6);
+    expect(r.savings.downgrade).toBeCloseTo(1698.5, 6);
+    expect(r.savings.batch).toBeCloseTo(25.375, 6);
+    // Caching is priced on GPT-OSS 120B (which doesn't stack it with batch), not on Opus.
+    expect(r.savings.caching).toBeCloseTo(10.88736, 6);
+    expect(r.savings.committed).toBeCloseTo(13.047528, 6);
     expect(sumSavings(r.savings)).toBeCloseTo(r.cost.current - r.cost.final, 9);
-    expect(r.cost.current - r.cost.final).toBeCloseTo(1363.254944, 6);
+    expect(r.cost.current - r.cost.final).toBeCloseTo(1747.809888, 6);
   });
 
   test('5. routing is used when no cheaper qualifying model exists', () => {
@@ -85,6 +86,43 @@ describe('cost engine', () => {
   test('7. zero requests gives zero everywhere, no NaN', () => {
     const r = calculateLine({ ...base, requestsPerMonth: 0, quality: 'good_enough', prefixShare: 1, deferrableShare: 1 });
     for (const v of [...Object.values(r.cost), ...Object.values(r.savings)]) expect(v).toBe(0);
+  });
+
+  test('8. no caching saving when the repeated prefix is shorter than the provider minimum', () => {
+    // Opus 5.5 caches from 512 tokens: 400 × 0.9 = 360 is too short, 600 × 0.9 = 540 is enough.
+    const short = calculateLine({ ...base, requestsPerMonth: 1_000_000, inputTokens: 400, outputTokens: 50, prefixShare: 0.9 });
+    expect(short.savings.caching).toBe(0);
+    const long = calculateLine({ ...base, requestsPerMonth: 1_000_000, inputTokens: 600, outputTokens: 50, prefixShare: 0.9 });
+    expect(long.savings.caching).toBeGreaterThan(0);
+  });
+
+  test('9. prompts over a provider\'s long-prompt threshold are priced at the higher rate, and models that cannot hold them are not offered', () => {
+    // Haiku 5.5 over 100k tokens: $0.50 in / $2.50 out. 1,000 × (200,000 × 0.50 + 500 × 2.50) / 1e6 = 101.25
+    const haiku = calculateLine({ ...base, model: 'anthropic/claude-haiku-5-5', taskType: 'summarisation', quality: 'cheapest', requestsPerMonth: 1000, inputTokens: 200_000 });
+    expect(haiku.cost.current).toBeCloseTo(101.25, 6);
+    // GPT-OSS 120B holds 131,072 tokens, so a 200k prompt can't be moved there.
+    const opus = calculateLine({ ...base, quality: 'good_enough', requestsPerMonth: 1000, inputTokens: 200_000 });
+    expect(JSON.stringify(opus)).not.toContain('gpt-oss');
+    // OpenAI doubles input and charges 1.5× output above 272k: Sol 2×2 in, 10×1.5 out.
+    const sol = calculateLine({ ...base, model: 'openai/gpt-6.2-sol', requestsPerMonth: 1000, inputTokens: 300_000 });
+    expect(sol.cost.current).toBeCloseTo((1000 * (300_000 * 4 + 500 * 15)) / 1e6, 6);
+  });
+
+  test('10. batch is used only when it beats caching alone, so more deferrable traffic never raises the cost', () => {
+    // Gemini doesn't stack batch with caching; with a 90% prefix, caching alone ($839.80) beats batch ($1,200).
+    const gemini = { ...base, model: 'google/gemini-4-carbon', requestsPerMonth: 100_000, inputTokens: 5000, outputTokens: 200, prefixShare: 0.9 };
+    const none = calculateLine({ ...gemini, deferrableShare: 0 });
+    const all = calculateLine({ ...gemini, deferrableShare: 1 });
+    expect(all.cost.afterCaching).toBeCloseTo(none.cost.afterCaching, 6);
+    expect(all.savings.batch).toBe(0);
+    expect(all.savings.caching).toBeCloseTo(none.savings.caching, 6);
+  });
+
+  test('11. a model already below the quality need is not routed to a smaller one', () => {
+    // Mistral Small 4 is only "cheapest that works" for chat, so it doesn't meet "good enough".
+    const r = calculateLine({ ...base, model: 'mistral/mistral-small-4-0-26-03', quality: 'good_enough' });
+    expect(r.change).toEqual({ kind: 'none' });
+    expect(r.reason).toContain('rated below your good-enough need');
   });
 
   test('report totals and annual savings add up across lines', () => {

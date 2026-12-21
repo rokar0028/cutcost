@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useRef, useState } from 'react';
+import { use, useLayoutEffect, useRef, useState } from 'react';
 import { browser } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { ROUTING_DEFAULTS } from '../lib/engine';
@@ -88,6 +88,8 @@ export default function WorkloadForm() {
   const [notice, setNotice] = useState('');
   const [previous, setPrevious] = useState<{ lines: WorkloadLine[]; guesses: Guesses } | null>(null);
   const noticeRef = useRef<HTMLDivElement>(null);
+  // Next hides this page instead of unmounting it, so without this the button is still "Calculating…" on return.
+  useLayoutEffect(() => () => setStatus((s) => (s === 'pending' ? 'idle' : s)), []);
 
   function store(key: string, value: unknown) {
     try {
@@ -203,7 +205,10 @@ export default function WorkloadForm() {
         <button
           type="button"
           disabled={lines.length >= MAX_LINES}
-          onClick={() => save([...lines, { ...BLANK, id: crypto.randomUUID() }])}
+          onClick={() => {
+            setPrevious(null); // restoring now would delete the line being added
+            save([...lines, { ...BLANK, id: crypto.randomUUID() }]);
+          }}
           className="rounded-full border border-ink/20 px-5 py-3 font-medium hover:border-ink/50 disabled:opacity-40"
         >
           + Add another workload

@@ -73,7 +73,24 @@ Meterline committed-capacity discount: **flat 20% off list price**. This is an a
 
 ---
 
+## Prompt limits (added 21 Dec after a bug check)
+
+The engine also uses three per-model limits. Each was read from the provider's own page on 21 Dec 2026.
+
+| Provider | Minimum cacheable prefix | Context the engine allows | Long-prompt price |
+|---|---|---|---|
+| OpenAI (all three) | 1,024 tokens (prompt-caching guide; stated for "GPT-5.6 and later", applied to GPT-6 models by inference) | 922,000 (max input, model pages) | Above 272,000 input tokens: input and cache ×2, output ×1.5 |
+| Anthropic (all three) | 512 tokens | 1,000,000 | Haiku 5.5 only: above 100,000 tokens, input, cache and output ×5. Opus and Sonnet: none |
+| Google (all three) | 4,096 tokens for Carbon and 3.8 Flash. 2.5 Flash-Lite is not in the table: 4,096 used so savings aren't overstated | 1,048,576 | None found |
+| Mistral | 64 tokens ("Prompts with fewer than 64 tokens don't have cache hits") | Large 4: 1,000,000. Small 4 and Ministral 3: 256,000 | None found |
+| DeepSeek | No minimum stated, so 0 | 1,000,000 | None found (only peak/off-peak) |
+| Groq | Page says "128 to 1024 tokens depending on the specific model"; per-model value not given, so 1,024 is used (the safe end) | 131,072 | None found |
+
+A model that can't hold a line's input plus output is never suggested for it. A repeated prefix shorter than the minimum gets no caching saving. Batch is used for a line only when it costs less than caching alone, which matters where the two don't stack.
+
 ## Gaps (honest list)
+
+- Cache minimums for GPT-6 models, Gemini 2.5 Flash-Lite and each Groq model are not stated per model; the values above are the conservative reading and should be re-checked.
 
 - DeepSeek and Groq have two current priced models each, not three.
 - OpenAI cache-write prices, all Groq cache/batch prices and Mistral batch prices are derived from stated multipliers, not read from a per-model table.

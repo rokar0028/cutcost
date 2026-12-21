@@ -12,6 +12,13 @@ test('every model has a sourced, positive, internally consistent price', () => {
     if (m.cacheReadPerM !== null) expect(m.cacheReadPerM).toBeLessThan(m.inputPerM);
     if (m.batchInputPerM !== null) expect(m.batchInputPerM).toBeLessThan(m.inputPerM);
     if (m.batchOutputPerM !== null) expect(m.batchOutputPerM).toBeLessThan(m.outputPerM);
+    expect(m.minCacheTokens).toBeGreaterThanOrEqual(0);
+    expect(m.contextTokens).toBeGreaterThanOrEqual(100_000);
+    if (m.longPrompt) {
+      expect(m.longPrompt.over).toBeLessThan(m.contextTokens);
+      expect(m.longPrompt.input).toBeGreaterThan(1);
+      expect(m.longPrompt.output).toBeGreaterThan(1);
+    }
     const key = `${m.provider}/${m.id}`;
     expect(keys.has(key), `duplicate ${key}`).toBe(false);
     keys.add(key);

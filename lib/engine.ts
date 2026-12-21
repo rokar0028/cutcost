@@ -43,7 +43,25 @@ function validate(line: WorkloadLine): ModelPrice {
   return model;
 }
 
-function listCost(m: ModelPrice, n: number, line: WorkloadLine): number {
+/** The model's prices at this line's prompt length; some providers charge more for long prompts. */
+function pricesAt(m: ModelPrice, line: WorkloadLine): ModelPrice {
+  const long = m.longPrompt;
+  if (!long || line.inputTokens <= long.over) return m;
+  return {
+    ...m,
+    inputPerM: m.inputPerM * long.input,
+    outputPerM: m.outputPerM * long.output,
+    cacheWritePerM: m.cacheWritePerM * long.input,
+    cacheReadPerM: m.cacheReadPerM === null ? null : m.cacheReadPerM * long.input,
+    batchInputPerM: m.batchInputPerM === null ? null : m.batchInputPerM * long.input,
+    batchOutputPerM: m.batchOutputPerM === null ? null : m.batchOutputPerM * long.output,
+  };
+}
+
+const fits = (m: ModelPrice, line: WorkloadLine) => line.inputTokens + line.outputTokens <= m.contextTokens;
+
+function listCost(model: ModelPrice, n: number, line: WorkloadLine): number {
+  const m = pricesAt(model, line);
   return (n * (line.inputTokens * m.inputPerM + line.outputTokens * m.outputPerM)) / 1e6;
 }
 
@@ -62,15 +80,22 @@ function streamCost(n: number, line: WorkloadLine, input: number, output: number
 }
 
 function portionCosts(p: Portion, line: WorkloadLine): { batch: number; caching: number } {
-  const m = p.model;
-  const hasBatch = m.batchInputPerM !== null && m.batchOutputPerM !== null;
-  const batched = hasBatch ? line.deferrableShare * p.n : 0;
-  const standard = p.n - batched;
-  const cache: CachePrices = m.cacheReadPerM === null ? null : { write: m.cacheWritePerM, read: m.cacheReadPerM };
+  const m = pricesAt(p.model, line);
+  const standardOnly = streamCosts(m, p.n, 0, line);
+  if (m.batchInputPerM === null || m.batchOutputPerM === null) return standardOnly;
+  // Where batch and caching don't stack, caching alone can beat batch, so batch is used only when it wins.
+  const withBatch = streamCosts(m, p.n, line.deferrableShare * p.n, line);
+  return withBatch.caching <= standardOnly.caching ? withBatch : standardOnly;
+}
+
+function streamCosts(m: ModelPrice, n: number, batched: number, line: WorkloadLine): { batch: number; caching: number } {
+  const standard = n - batched;
+  const cacheable = m.cacheReadPerM !== null && line.prefixShare * line.inputTokens >= m.minCacheTokens;
+  const cache: CachePrices = cacheable ? { write: m.cacheWritePerM, read: m.cacheReadPerM as number } : null;
 
   let batchNoCache = 0;
   let batchCache = 0;
-  if (hasBatch) {
+  if (batched > 0) {
     const bIn = m.batchInputPerM as number;
     const bOut = m.batchOutputPerM as number;
     const k = bIn / m.inputPerM;
@@ -124,7 +149,7 @@ function optionsFor(line: WorkloadLine, current: ModelPrice): ModelOption[] {
   const currentCost = pipeline([{ model: current, n: line.requestsPerMonth }], line).afterCaching;
   const candidates = MODELS.filter((m) => {
     const t = tierOf(line.taskType, keyOf(m));
-    return keyOf(m) === currentKey || (t !== null && RANK[t] >= RANK[line.quality]);
+    return keyOf(m) === currentKey || (t !== null && RANK[t] >= RANK[line.quality] && fits(m, line));
   });
   return candidates
     .map((m) => {
@@ -156,7 +181,7 @@ export function calculateLine(line: WorkloadLine): LineResult {
     // Downgrade: cheapest-in-practice model that meets the quality need and is cheaper at list price.
     for (const m of MODELS) {
       const t = tierOf(line.taskType, keyOf(m));
-      if (t === null || RANK[t] < RANK[line.quality] || listCost(m, N, line) >= current0) continue;
+      if (t === null || RANK[t] < RANK[line.quality] || !fits(m, line) || listCost(m, N, line) >= current0) continue;
       const steps = pipeline([{ model: m, n: N }], line);
       if (steps.afterCaching < best.afterCaching) {
         best = steps;
@@ -164,9 +189,12 @@ export function calculateLine(line: WorkloadLine): LineResult {
       }
     }
     // Routing: the easy share goes to the same provider's small model; never combined with a downgrade.
+    // Only from a model that meets the need: one already below it must not be sent lower still.
+    const currentTier = tierOf(line.taskType, keyOf(current));
+    const meetsNeed = currentTier !== null && RANK[currentTier] >= RANK[line.quality];
     const small = MODELS.find((m) => m.provider === current.provider && m.tier === 'small');
     const share = line.routingShare ?? ROUTING_DEFAULTS[line.taskType];
-    if (small && share > 0 && listCost(small, N, line) < current0) {
+    if (small && meetsNeed && share > 0 && fits(small, line) && listCost(small, N, line) < current0) {
       const steps = pipeline([{ model: current, n: (1 - share) * N }, { model: small, n: share * N }], line);
       if (steps.afterCaching < best.afterCaching) {
         best = steps;

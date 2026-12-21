@@ -70,7 +70,7 @@ A second case came from checking sources. It had quoted a blog's scores for two 
 ## 5. Self-rating
 
 - **Discipline: TODO/10.** I committed on 5 different days and planned each phase before building it, but I made no commits on 20 Dec and left customer outreach far too late.
-- **Code quality: TODO/10.** The savings maths is separate from the pages and the AI, 83 tests cover it and the ways each service can fail, but the AI box's tests used fake replies and missed a bug that broke every real call.
+- **Code quality: TODO/10.** The savings maths is separate from the pages and the AI, 87 tests cover it and the ways each service can fail, but the AI box's tests used fake replies and missed a bug that broke every real call.
 - **Design sense: TODO/10.** The report leads with one clear number and says so when there is little to save, and both pages score 100 on mobile Lighthouse, but the link preview image is plain and uses a default font.
 - **Problem-solving: TODO/10.** I measured the missing "AI guess" tag before and after each fix instead of assuming the new prompt worked, though I had noted that flaw three days earlier and left it.
 - **Product thinking: TODO/10.** Showing full results before asking for an email, and telling visitors when they have little to save, puts the user first, but I built it before talking to a single customer.
