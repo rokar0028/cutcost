@@ -13,7 +13,7 @@ export default function Home() {
           Describe your workload and see which cheaper models, caching and batch pricing you&rsquo;re missing, with every
           price traced to the provider&rsquo;s own page.
         </p>
-        <p className="mt-3 text-sm text-body">Free. No login. 16 models from 6 providers, prices checked 17 Dec 2026.</p>
+        <p className="mt-3 text-sm text-body">Free. No login. 16 models from 6 providers, prices checked 21 Dec 2026.</p>
       </header>
 
       <section aria-labelledby="form-heading">

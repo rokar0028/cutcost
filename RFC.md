@@ -1,6 +1,6 @@
 # RFC: CutCost — LLM API savings estimator for creator-tool teams
 
-**Status:** Draft · **Author:** Kartik Agrawal · **Reviewers:** [TBD] · **Date:** 16 Dec 2026 · **Updated:** 17 Dec 2026 (after Phase 2)
+**Status:** Draft · **Author:** Kartik Agrawal · **Reviewers:** [TBD] · **Date:** 16 Dec 2026 · **Updated:** 21 Dec 2026 (after the bug check)
 
 Labels: [Decided] agreed · [Suggested] proposed, not explicitly agreed · [Rejected] dropped · [TBD] missing.
 
@@ -46,7 +46,13 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 3. Prompt caching on the repeated prefix, priced on the chosen model.
 4. Meterline's flat 20% committed discount, applied last.
 
-"Must stay frontier" lines get no routing or downgrade [Suggested].
+"Must stay frontier" lines get no routing or downgrade [Suggested]. Routing also starts only from a model that already meets the quality need, so a model rated below it is never sent to a smaller one [Decided, 21 Dec].
+
+Four rules keep the numbers honest [Decided, 21 Dec, after a bug check]:
+- **Cache minimum.** A repeated prefix shorter than the provider's minimum (512 tokens on Claude, 1,024 on OpenAI, 4,096 on Gemini, 64 on Mistral) gets no caching saving.
+- **Long prompts.** Prompts over a provider's threshold use its higher rate (Haiku 5.5 over 100k tokens, OpenAI over 272k). A model whose context can't hold the prompt is never suggested.
+- **Batch only when it wins.** Where batch and caching don't stack, batch is used only if it costs less than caching alone, so more deferrable traffic can never raise the cost.
+- **Conservative where a page is silent.** Groq, GPT-6 and Gemini 2.5 Flash-Lite don't state their cache minimum per model, so the safe end of the range is used. These are listed in PRICING_SOURCES.md.
 
 **Routing split defaults** [Decided]: these are the shares of requests sent to a small model, adjustable with a slider and labelled as assumptions. Classification 70%, summarisation 50%, chat 60%, RAG 30%, code 20%, agentic 10%. Sources are in MODEL_TIERS.md; chat's 60% is backed by RouteLLM.
 
@@ -100,6 +106,11 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 | Leads kept 12 months or until deletion is requested | Decided | Stated under the form and in the FAQ; deleted by hand for now | PHASE6_PLAN.md, 21 Dec |
 | `metadataBase` from Vercel's production URL; built-in font on the OG image; unknown report = 404 page with 200 + noindex | Decided | Correct share links; Cache Components sends 200 before the lookup | PHASE6_PLAN.md, 21 Dec |
 | Tiers from provider positioning | Decided | No shared leaderboard checked for these exact versions; judgment marked | MODEL_TIERS.md |
+| No caching below the provider's minimum prefix | Decided | Savings can't happen on a prefix the provider won't cache; a 400-token prompt showed about $1,350/month of false savings | Provider caching pages, 21 Dec |
+| Higher price for long prompts; skip models that can't hold the prompt | Decided | Haiku 5.5 is 5× above 100k tokens, OpenAI above 272k; a 200k prompt was priced about 5× too low | Provider pricing and model pages, 21 Dec |
+| Batch used only when it beats caching alone | Decided | Without it, marking more traffic as deferrable could raise the "optimised" cost | Bug check, 21 Dec |
+| No routing from a model below the quality need | Decided | The report would send a below-need model's traffic to an even smaller one without warning | Bug check, 21 Dec |
+| Reset the form's "Calculating…" state on return; hide undo once a line is added | Decided | Next.js keeps the hidden page's state, so the button stayed disabled after a report | Next.js preserving-UI-state guide, 21 Dec |
 
 ## 7. Alternatives considered
 
@@ -121,6 +132,8 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 - **Customer conversations:** 3 real ones are mandatory, and invented ones are an instant rejection. The user said there is no time for them. This is the highest risk.
 - **Time:** about 5 days left; commits needed on 5 of 6 days.
 - **Price accuracy:** every price now comes from official pages, but some are derived from stated multipliers (OpenAI cache writes, Groq cache and batch, Mistral batch), Gemini 3.8 Flash doubles on 1 Jan 2027, and prices must be re-checked before submission. They spot-check.
+- **Cache minimums and context sizes** (added 21 Dec): the Groq, GPT-6 and Gemini 2.5 Flash-Lite minimums are not stated per model, so the safe end of the range is used. If a provider's real minimum is lower, savings are slightly understated, never overstated.
+- **Known wording issues, not fixed:** equal prices read "$0.00/month cheaper", a line with zero requests says "already the cheapest model", and the form error banner stays after the bad line is removed.
 - **Tier placements** rest on provider positioning, not a shared benchmark; a reviewer could challenge cross-provider equivalence.
 - **Routing percentages** are judgment backed by limited benchmarks; RAG has no direct source. The SWE-Dev figures first cited from a blog were wrong and have been replaced with the paper's.
 - **Gemini free-tier limits** are not published as fixed and can change. Free-tier data may be used by Google (to verify).

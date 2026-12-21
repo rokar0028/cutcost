@@ -33,7 +33,7 @@ describe('lib/db', () => {
     expect(a).toMatch(/^[A-Za-z0-9_-]{12}$/);
     expect(a).not.toBe(b);
     expect(calls[0].text).not.toContain(a); // the id is a parameter, not spliced into the SQL
-    expect(calls[0].values).toEqual([a, JSON.stringify([line]), JSON.stringify(report), '2026-12-17']);
+    expect(calls[0].values).toEqual([a, JSON.stringify([line]), JSON.stringify(report), '2026-12-21']);
   });
 
   it('rejects malformed ids without querying', async () => {
@@ -45,8 +45,8 @@ describe('lib/db', () => {
   it('returns null for an unknown id and maps a found row', async () => {
     expect(await getReport('AAAAAAAAAAAA')).toBeNull();
     const result = calculateReport([line]);
-    rows = [{ input: [line], result, checked: '2026-12-17' }];
-    expect(await getReport('AAAAAAAAAAAA')).toEqual({ input: [line], result, pricesCheckedAt: '2026-12-17' });
+    rows = [{ input: [line], result, checked: '2026-12-21' }];
+    expect(await getReport('AAAAAAAAAAAA')).toEqual({ input: [line], result, pricesCheckedAt: '2026-12-21' });
   });
 
   it('fails clearly when DATABASE_URL is missing', async () => {

@@ -31,7 +31,7 @@ export type ModelPrice = {
 
 export const COMMITTED_DISCOUNT = 0.2; // Meterline flat 20% off list: assumption from the brief.
 
-const CHECKED = '2026-12-17';
+const CHECKED = '2026-12-21';
 const OPENAI = 'https://developers.openai.com/api/docs/pricing';
 const ANTHROPIC = 'https://platform.claude.com/docs/en/about-claude/pricing';
 const GEMINI = 'https://aistudio.google.com/docs/pricing';
@@ -53,7 +53,7 @@ export const MODELS: ModelPrice[] = [
   // Google Gemini (implicit caching, no write fee)
   { provider: 'google', id: 'gemini-4-carbon', name: 'Gemini 4 Carbon', tier: 'flagship', inputPerM: 4, outputPerM: 20, cacheWritePerM: 4, cacheReadPerM: 0.2, batchInputPerM: 2, batchOutputPerM: 10, batchCacheStack: 'unverified', minCacheTokens: 4096, contextTokens: 1_048_576, sourceUrl: GEMINI, checkedAt: CHECKED },
   { provider: 'google', id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', tier: 'mid', inputPerM: 0.75, outputPerM: 3.75, cacheWritePerM: 0.75, cacheReadPerM: 0.075, batchInputPerM: 0.375, batchOutputPerM: 1.875, batchCacheStack: 'unverified', minCacheTokens: 4096, contextTokens: 1_048_576, sourceUrl: GEMINI, checkedAt: CHECKED },
-  { provider: 'google', id: 'gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash-Lite', tier: 'small', inputPerM: 0.1, outputPerM: 0.4, cacheWritePerM: 0.1, cacheReadPerM: 0.01, batchInputPerM: 0.05, batchOutputPerM: 0.2, batchCacheStack: 'unverified', minCacheTokens: 4096, contextTokens: 1_048_576, sourceUrl: GEMINI, checkedAt: CHECKED },
+  { provider: 'google', id: 'gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash-Lite', tier: 'small', inputPerM: 0.1, outputPerM: 0.4, cacheWritePerM: 0.1, cacheReadPerM: 0.01, batchInputPerM: 0.05, batchOutputPerM: 0.2, batchCacheStack: 'unverified', minCacheTokens: 2048, contextTokens: 1_048_576, sourceUrl: GEMINI, checkedAt: CHECKED },
 
   // Mistral (batch derived from the stated 50% discount)
   { provider: 'mistral', id: 'mistral-large-4-0', name: 'Mistral Large 4', tier: 'flagship', inputPerM: 0.7, outputPerM: 2.1, cacheWritePerM: 0.7, cacheReadPerM: 0.07, batchInputPerM: 0.35, batchOutputPerM: 1.05, batchCacheStack: 'unverified', minCacheTokens: 64, contextTokens: 1_000_000, sourceUrl: MISTRAL, checkedAt: CHECKED },
