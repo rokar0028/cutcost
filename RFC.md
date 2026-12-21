@@ -98,7 +98,7 @@ The main angle is to separate quality-safe savings (caching, batch, the 20% disc
 | Call offer = checkbox, only over $1,000/month savings | Decided | Meterline is fictional, so no real calendar | Brief: "offered a call with Meterline" |
 | Price-drop signup shares the lead route and table | Decided | One set of limits covers both | PHASE6_PLAN.md, 21 Dec |
 | Leads kept 12 months or until deletion is requested | Decided | Stated under the form and in the FAQ; deleted by hand for now | PHASE6_PLAN.md, 21 Dec |
-| `metadataBase` from Vercel's production URL; Space Grotesk on the OG image if small; real 404 if small | Decided | Correct share links; image matches the page | PHASE6_PLAN.md, 21 Dec |
+| `metadataBase` from Vercel's production URL; built-in font on the OG image; unknown report = 404 page with 200 + noindex | Decided | Correct share links; Cache Components sends 200 before the lookup | PHASE6_PLAN.md, 21 Dec |
 | Tiers from provider positioning | Decided | No shared leaderboard checked for these exact versions; judgment marked | MODEL_TIERS.md |
 
 ## 7. Alternatives considered

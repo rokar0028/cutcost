@@ -117,10 +117,10 @@ Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Lear
 
 **Goal:** all six MVP features work end to end on the live URL.
 
-- [ ] Lead capture: email + optional company, role, spend band; attaches to report in Neon; rate limited per IP.
-- [ ] Resend email with the report link.
-- [ ] Public `/r/[id]`: email and company stripped; dynamic OG image with savings figure; Twitter/X card tags; CTA back to Home.
-- [ ] 404 page for unknown report IDs.
+- [x] Lead capture: email + optional company, role, spend band; attaches to report in Neon; rate limited per IP.
+- [x] Resend email with the report link.
+- [x] Public `/r/[id]`: email and company stripped; dynamic OG image with savings figure; Twitter/X card tags; CTA back to Home.
+- [x] 404 page for unknown report IDs.
 - [ ] Lighthouse mobile on the live URL: Performance ≥85, Accessibility ≥90, Best Practices ≥90; fix what fails.
 - [ ] Hold customer conversation 3; write CUSTOMER_CONVERSATIONS.md (3 × 150–300 words).
 - [ ] Draft UNIT_ECONOMICS.md and METRICS.md.

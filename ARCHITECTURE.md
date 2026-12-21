@@ -47,14 +47,14 @@ All server routes run on Vercel (Hobby). The Gemini key and database credentials
 6. **Results.** The results page shows current monthly spend, optimised monthly spend and annual savings; a per-line breakdown with a one-sentence reason; the top-3 model options per line; and a chart of each lever's contribution.
    - Savings over $1,000/month: Meterline is shown prominently.
    - Savings under $50/month, or an already efficient setup: the page says so honestly and offers a "tell me when prices drop" signup.
-7. **Lead (optional).** The visitor can enter an email, with optional company, role and monthly LLM spend band. The lead route checks its per-IP rate limit, attaches the lead to the saved report, and sends a Resend email with the report link.
-8. **Share.** `/r/[id]` shows models, volumes and savings, with email and company stripped. It serves a dynamic Open Graph image with the savings figure, plus Twitter/X card tags, and a CTA back to Home. Unknown IDs return a 404 page.
+7. **Lead (optional).** The visitor can enter an email, with optional company, role and monthly LLM spend (a band or an exact amount). Over $1,000/month in savings, the form also offers a call with Meterline. The lead route validates the input, checks its per-IP rate limit, saves the lead in its own `leads` table linked to the report, and sends a Resend email with the report link. A "tell me when prices drop" signup uses the same route but only saves the request; no alerts are sent yet.
+8. **Share.** `/r/[id]` shows models, volumes and savings, with email and company stripped by design: they live only in `leads`, which no page reads. It serves a dynamic Open Graph image with the savings figure, plus Twitter/X card tags, and a CTA back to Home. Unknown IDs show the 404 page. Its HTTP status is 200 with a `noindex` tag, because Cache Components sends the page shell before the database lookup; a real 404 would need an extra query in a proxy on every view.
 
 ## 3. Why this stack
 
 - **Next.js + TypeScript.** Pages, server API routes and Open Graph image generation live in one project and one deployment. TypeScript is strongly preferred by the brief and gives typed workload lines shared between the form, the engine and the tests. Trade-off: server routes are serverless, so they keep no memory between requests and any counter must live in a database.
 - **Neon Postgres.** On the brief's allowed list. The free compute suspends after about 5 minutes idle and wakes on the next request, so the deployed URL stays reachable without manual action. Trade-off: the first request after idle is slower.
-- **Resend.** On the brief's allowed list for transactional email; one API call sends the report link. Trade-off: free-plan quota (see section 5).
+- **Resend.** On the brief's allowed list for transactional email; one API call sends the report link. Trade-offs: free-plan quota (see section 5), and without a verified domain Resend delivers only to the account owner's own address. Everyone else sees the report link on screen.
 - **Vercel Hobby.** Free hosting that fits Next.js directly. Trade-off: non-commercial use only, which suits an assignment.
 - **Gemini API free tier.** Costs $0 for the single LLM task. Trade-off: free-tier limits are not fixed publicly and can change, so the app must work with AI off.
 
@@ -66,7 +66,7 @@ TODO: my own reasoning.
 - The LLM is used in one place only: converting plain English into workload lines. All cost math is deterministic code.
 - At most one LLM call per intake submission. Assumption: no automatic retries; a failure falls back to the manual form.
 - Maximum input length is 2,000 characters, enforced in the browser and again on the server before the call.
-- Per-IP rate limit: 10 intake requests per hour. The calculate route gets 30 per hour; the lead form reuses the same limiter in Phase 6. Counters store an HMAC of the IP, never the raw IP.
+- Per-IP rate limit: 10 intake requests per hour. The calculate route gets 30 per hour; the lead form gets 5 per hour through the same limiter, and fails closed (503) if the limiter is down because it stores personal data and sends mail. Report emails are capped at 50 a day site-wide, under Resend's 100; past that, the lead is still saved and the link shown. Counters store an HMAC of the IP, never the raw IP.
 - Hard daily cap of 200 LLM calls for the whole app, counted in Neon and reset at 00:00 UTC. The key's project has no billing, so the free tier costs $0. Model: `gemini-3.5-flash-lite` (3.8 Flash was overloaded in testing). Measured 18 Dec: about 1,000 prompt tokens and 200 output tokens per call, no thinking tokens. Worst case per call: about 1,500 input (2,000-character limit) + 2,048 max output. If billing were ever turned on, at $0.30 in / $2.50 out per 1M (Gemini pricing page, read via a fetched summary, to re-check), that's about $0.0056 per call, or $1.11/day at the 200-call cap: under the brief's $5/day.
 - Visitors from the EEA, Switzerland and the UK skip the AI and use the manual form: Gemini's terms allow only paid services for users there.
 - **When the cap is hit:** the intake route skips the LLM and returns a message, and the visitor uses the manual form. Calculation, results, saving and sharing keep working.
@@ -83,7 +83,7 @@ What breaks first, and the change for each:
 1. **LLM limits.** If most reports use intake, that is about 10,000 LLM calls/day. Gemini free-tier limits are not fixed publicly and would likely be exceeded, and our own daily cap would trip early. Change: move to a paid tier with a provider-side spend limit, raise the daily cap to match a set budget, and keep the manual-form fallback. Assumption: a meaningful share of visitors uses the plain-English box.
 2. **Rate-limit counters in Neon.** Every intake and lead request writes a counter row. At this volume that adds load to the main database. Change: move counters to a dedicated key-value store with expiry.
 3. **Database connections.** Each serverless invocation can open its own connection. Change: use pooled connections and keep queries short.
-4. **Email quota.** Leads above the Resend free-plan quota would stop sending (TODO: confirm Resend free-plan daily and monthly quota). Change: move to a paid plan. Assumption: the lead is saved and the report link shown on screen even if the email fails.
+4. **Email quota.** Resend's free plan allows 100 emails a day and 3,000 a month (pricing page, 19 Dec), and our own cap stops at 50 a day. Change: verify a domain, move to a paid plan and raise the cap. The lead is saved and the report link shown on screen even if the email fails.
 5. **Open Graph image generation.** Generating the image on every share view repeats work. Change: generate once per report ID and cache it.
 6. **Hosting plan.** Vercel Hobby is non-commercial and pauses when free usage is exceeded. Change: move to a paid plan before real traffic.
 

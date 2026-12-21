@@ -1,6 +1,6 @@
 # PHASE 6 PLAN — Leads, sharing and quality (Sun 20 Dec 2026)
 
-**Status 21 Dec:** all 14 decisions made (Step 0). Nothing built yet. All steps now run today, deadline day.
+**Status 21 Dec:** all 14 decisions made (Step 0). Steps 2–5 built and tested on localhost: 83 tests pass, lint, typecheck and build green. Skipped as optional: honeypot, custom OG font. **Open:** Vercel env vars, push, live checks (Steps 1 and 5), Lighthouse, conversations, UNIT_ECONOMICS, METRICS, BUILD_LOG.
 
 Source: PLAN.md Phase 6 + Definition of done; the brief PDF ("How it works" 4–5, "5. Lead capture, storage, and abuse protection", "6. Shareable result URL", "Constraints", CUSTOMER_CONVERSATIONS.md, UNIT_ECONOMICS.md, METRICS.md, "Git history requirements"); ARCHITECTURE.md sections 2–5; RFC.md; LANDING_COPY.md FAQ; PHASE5_PLAN.md; `db/schema.sql`, `lib/db.ts`, `lib/limits.ts`, `lib/schema.ts`, `app/r/[id]/page.tsx`, `app/r/[id]/report-view.tsx`, `app/layout.tsx`, `app/api/calculate/route.ts`, `.env.example`, `package.json`. Next 16 docs: `file-conventions/metadata/opengraph-image.md`, `functions/image-response.md`, `functions/generate-metadata.md`, `file-conventions/not-found.md`, `file-conventions/loading.md` (status codes), `getting-started/metadata-and-og-images.md`. Web pages checked 19 Dec: resend.com/pricing, Resend send-email API reference, Resend test-address page.
 
@@ -35,12 +35,12 @@ All commands are PowerShell, run from `C:\Users\Admin\Desktop\credex-assignment`
 - **Git days so far: 3** (16, 17, 18 Dec; `git log --pretty=format:"%ad" --date=short | sort -u`). Committing today (19), 20 and 21 makes 6. **A day with no commit now costs the 5-day rule.** Commit this plan today.
 - **Resend free plan** (resend.com/pricing): "limited to 100 emails per day", 3,000 a month, 3 custom domains. This answers the ARCHITECTURE.md section 5 TODO.
 - **Resend API** (send-email reference): `POST https://api.resend.com/emails`, header `Authorization: Bearer <key>`, required `from`, `to`, `subject`; `html`/`text` optional. Header `Idempotency-Key` (unique per request, expires after 24 h, ≤256 chars). Plain `fetch` is enough, so **no Resend SDK dependency**.
-- **VERIFY (Step 1):** whether the shared sender `onboarding@resend.dev` can mail anyone or only the account owner. The pages I read don't say. If owner-only, a reviewer entering their email gets nothing unless a domain is verified. See Step 0 decision 2.
+- **Settled 21 Dec:** the shared sender `onboarding@resend.dev` reaches **only the account owner** (Resend docs: "can only send emails to the email address associated with your Resend account"). Other visitors get no email and see the link on screen. Say so in README.
 - `RESEND_API_KEY` is already in `.env.local` (36 chars, value not printed) and in `.env.example`.
 - **OG image:** `app/r/[id]/opengraph-image.tsx` default-exports a function that gets `params` and returns `ImageResponse` from `next/og` (built in, no dependency). Exports `alt`, `size`, `contentType`. Limits: flexbox only (no grid), 500 KB bundle, fonts must be `ttf`/`otf`/`woff` (the `next/font` setup in `layout.tsx` can't be reused). "Cached by default unless it uses a Request-time API." Reports never change, so caching per ID is right, and it also answers ARCHITECTURE scaling item 5.
-- **Twitter/X tags:** `generateMetadata` with `twitter: { card: 'summary_large_image' }`. An `opengraph-image` file gives `og:image`; `twitter-image` is a separate file convention. **VERIFY (Step 4):** whether `twitter:image` is filled from `opengraph-image` alone; if not, re-export the same function as `twitter-image.tsx` (one line).
+- **Twitter/X tags:** `generateMetadata` with `twitter: { card: 'summary_large_image' }`. An `opengraph-image` file gives `og:image`; `twitter-image` is a separate file convention. **Settled 21 Dec:** `twitter:image` is filled from `opengraph-image` alone.
 - **metadataBase** must be set for relative image URLs: "Without it, social images use a fallback origin and can produce a warning." Not set in `app/layout.tsx` today.
-- **Streamed metadata:** for dynamic pages, `generateMetadata` output "can be streamed" after the UI. **VERIFY (Step 4)** with a crawler user agent that `og:image` is in `<head>` of the HTML a link-preview bot gets.
+- **Streamed metadata:** for dynamic pages, `generateMetadata` output "can be streamed" after the UI. **Settled 21 Dec on localhost:** with a Twitterbot user agent, `og:image` and the card tags are in `<head>`. Repeat on the live URL.
 - **404 status:** with Cache Components "Sending the shell starts the response with a `200`", and a streamed 404 gets `<meta name="robots" content="noindex">` instead of a 404 status. `/r/[id]` calls `notFound()` inside `<Suspense>`, so an unknown ID today almost certainly returns **200 + noindex**. See Step 5.
 - The report page already says email capture is "Coming soon" (`ComingSoonForm` in `report-view.tsx`, a `shortcut:` comment points to Phase 6). The `reports` table holds no personal data, so "stripping" is structural: leads go in their own table and the public page never reads it.
 
@@ -70,9 +70,9 @@ All commands are PowerShell, run from `C:\Users\Admin\Desktop\credex-assignment`
 | 8 | Role | Select: Founder, Engineer, Engineering lead, Other; **Other opens a text box** (≤60 chars, saved separately). Optional. | My call: both. |
 | 9 | Consent | One line under the form, no checkbox, with my own email as the delete contact. Price-drop form says only that the email is saved for price updates. | One less step. |
 | 10 | Retention | 12 months, or sooner on request; deleted by hand (known gap) | Stated in the FAQ. |
-| 11 | OG font | Space Grotesk TTF if small, else default | Matches the page. |
+| 11 | OG font | Built-in default font | Custom font skipped as an optional extra on deadline day. |
 | 12 | `metadataBase` | `VERCEL_PROJECT_PRODUCTION_URL`, localhost fallback | Correct URLs everywhere. |
-| 13 | Unknown report ID | Real 404 if small, else 200 + noindex, documented | |
+| 13 | Unknown report ID | 200 + noindex with the 404 page | Next docs: with Cache Components a request-time check always runs after the shell's 200. A real 404 needs a database query in a proxy, so not small. |
 | 14 | Commits | Three, 21 Dec | |
 
 ## Step 1 — Leftovers and smoke tests (≈40 min)
@@ -201,5 +201,5 @@ Before each: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 ## Open
 
-- Step 1 VERIFYs: Resend sender scope, `x-forwarded-for` spoofing, `x-vercel-ip-country`.
-- Step 5 VERIFYs: `twitter:image` from `opengraph-image`, metadata in HTML for bots, real 404 status.
+- Step 1 VERIFYs: `x-forwarded-for` spoofing, `x-vercel-ip-country`.
+- Step 5: repeat the crawler and share image checks on the live URL.
