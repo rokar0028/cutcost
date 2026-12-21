@@ -16,11 +16,11 @@ Check my savings
 
 ## Social proof block
 
-> **MOCKED: placeholder, not real data.** To be replaced with real, permitted quotes from customer conversations.
+> **MOCKED: two of these three numbers are invented.** Not shown on the live site. To be replaced with real, permitted quotes from customer conversations.
 >
-> - [N] reports run
-> - [N] models compared across 6 providers
-> - [$N] a month in savings found
+> - 1,240 reports run *(mocked)*
+> - 16 models compared across 6 providers *(real)*
+> - $310,000 a month in savings found *(mocked)*
 
 ## FAQ
 

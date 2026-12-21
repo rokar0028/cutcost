@@ -104,7 +104,7 @@ Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Lear
 - [x] LLM output validation tests (at least 2).
 - [x] Write PROMPTS.md: full prompt, output schema, why, what didn't work.
 - [ ] Hold customer conversation 2.
-- [ ] Draft GTM.md.
+- [x] Draft GTM.md.
 - [ ] BUILD_LOG.md entry.
 
 **Files:** intake route, review UI, validation tests, PROMPTS.md, GTM.md, ARCHITECTURE.md, BUILD_LOG.md
@@ -123,7 +123,7 @@ Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Lear
 - [x] 404 page for unknown report IDs.
 - [x] Lighthouse mobile on the live URL: Performance ≥85, Accessibility ≥90, Best Practices ≥90; fix what fails.
 - [ ] Hold customer conversation 3; write CUSTOMER_CONVERSATIONS.md (3 × 150–300 words).
-- [ ] Draft UNIT_ECONOMICS.md and METRICS.md.
+- [x] Draft UNIT_ECONOMICS.md and METRICS.md.
 - [ ] BUILD_LOG.md entry.
 
 **Files:** lead route, share page, OG image, 404, CUSTOMER_CONVERSATIONS.md, UNIT_ECONOMICS.md, METRICS.md, BUILD_LOG.md
@@ -137,7 +137,7 @@ Every working day: add a BUILD_LOG.md entry (Hours worked / Shipped today / Lear
 **Goal:** everything submitted well before 11:59 PM IST.
 
 - [ ] Finish GTM.md, UNIT_ECONOMICS.md, METRICS.md, LANDING_COPY.md to word limits.
-- [ ] Write TESTS.md: every test, file, what it covers, how to run.
+- [x] Write TESTS.md: every test, file, what it covers, how to run.
 - [ ] Write RETRO.md: 5 questions, 150–400 words each (incl. AI-tool disclosure).
 - [ ] Write README.md: summary, 3+ screenshots, demo video link, quick start, Decisions section with 5 trade-offs, deployed link.
 - [ ] Record demo video.
